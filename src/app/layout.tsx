@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import Shell from "@/components/Shell";
 import { summaries } from "@/lib/bank";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Shell items={summaries()}>{children}</Shell>
+        <Analytics />
       </body>
     </html>
   );
