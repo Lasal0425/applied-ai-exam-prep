@@ -1,0 +1,484 @@
+@WEEK w7 | Week 7 · Machine learning fundamentals (Iris) | Lecture Week 07 (Dr Hamed Hamzeh), Tutorial Machine Learning, AIMA Chapter 19
+@KEY <b>Machine learning:</b> instead of writing rules, give data plus answers to an algorithm and it learns the rules (the model). Mitchell's T/E/P for Iris: T = predict species from 4 measurements, E = 150 labelled flowers, P = accuracy on unseen flowers.
+@KEY <b>Features</b> (attributes, predictors, inputs, X) are the independent variables. The <b>target/label</b> (y) is the dependent variable. Model: y = f(X) + ε. Iris: 150 flowers, 4 numerical features in cm, 3 species with 50 each, 0 missing values.
+@KEY <b>Types:</b> supervised (labels; classification = category, regression = number), unsupervised (no labels; clustering, dimensionality reduction, anomaly detection), reinforcement (agent, actions, delayed rewards, learn a policy).
+@KEY <b>Pipeline:</b> define problem → collect → explore (EDA) → clean (missing values, duplicates, outliers by IQR, encoding) → engineer features (create, transform, encode, select) → split &amp; scale → train &amp; tune → evaluate &amp; deploy. Split train/validation/test (e.g. stratified 60/20/20 = 90/30/30). <b>Fit the scaler on the training set only</b>, or the test score leaks and becomes too optimistic.
+@KEY <b>Scaling:</b> standardisation z = (x − μ)/σ (mean 0, sd 1; the default, less affected by outliers). Min–max x′ = (x − min)/(max − min) → [0, 1] (sensitive to extremes; used for NNs and pixels). Needed for KNN, k-means, SVM, gradient descent, NNs, PCA; not needed for trees, random forests, gradient-boosted trees, naive Bayes.
+@KEY <b>Linear regression:</b> ŷ = β<sub>0</sub> + β<sub>1</sub>x; residual e = y − ŷ; loss MSE = Σ(y − ŷ)²/n. OLS: β<sub>1</sub> = Σ(x−x̄)(y−ȳ) / Σ(x−x̄)², β<sub>0</sub> = ȳ − β<sub>1</sub>x̄. Gradient descent: β ← β − α·∂J/∂β (α too small = slow, too large = diverges). Iris fit: ŷ = −0.357 + 0.413x. Metrics: MAE, MSE, RMSE = √MSE (same units), R² = 1 − SS<sub>res</sub>/SS<sub>tot</sub>.
+@KEY <b>Decision trees:</b> try every feature and threshold, pick the split with the lowest weighted Gini, repeat, stop when pure or at a limit. Gini = 1 − Σp<sub>k</sub>² (0 = pure; 0.5 for two equal classes; 0.667 for three). Weighted Gini = (n<sub>L</sub>/n)Gini<sub>L</sub> + (n<sub>R</sub>/n)Gini<sub>R</sub>; gain = parent − weighted. Deeper trees overfit; Iris best depth 3 (test 0.967).
+@KEY <b>K-means:</b> choose K → initialise centroids → assign each point to its nearest centroid (Euclidean) → move each centroid to the mean of its points → repeat until stable. Minimises inertia (WCSS); choose K at the elbow (Iris: K = 3).
+@KEY <b>Evaluation:</b> accuracy = (TP+TN)/total; precision = TP/(TP+FP); recall = TP/(TP+FN); F1 = 2PR/(P+R). Precision when false positives are costly (spam filter hiding real mail); recall when false negatives are costly (disease screening); F1 for imbalanced classes.
+@READ StatQuest: linear regression (video) | https://www.youtube.com/watch?v=7ArmBVF2dCs
+@READ StatQuest: gradient descent (video) | https://www.youtube.com/watch?v=sDv4f4s2SB8
+@READ StatQuest: decision trees (video) | https://www.youtube.com/watch?v=_L39rN6gz7Y
+@READ StatQuest: k-means (video) | https://www.youtube.com/watch?v=4b5d3muPQmA
+@READ StatQuest: confusion matrix (video) | https://www.youtube.com/watch?v=Kdsp6soqA7o
+@READ Google ML crash course | https://developers.google.com/machine-learning/crash-course
+
+@Q mcq 2
+How does machine learning differ from traditional programming, according to the lecture?
+@A Traditional: data + answers → algorithm → rules. ML: rules + data → program → answers.
+@B Traditional: rules + data → program → answers. ML: data + answers → algorithm → rules (the model).
+@C Both need a programmer to write every rule by hand
+@D ML never uses data
+@ANS B
+@EXP In traditional programming a programmer writes every rule (IF petal length &lt; 2.5 cm THEN Setosa). In ML we supply examples whose answers are known, and the algorithm discovers the rules itself.
+@WRONG A | The two descriptions are swapped.
+@WRONG C | ML learns the rules from data.
+@WRONG D | Data is the experience E that ML learns from.
+
+@Q mcq 2
+For the Iris classifier, which is Mitchell's performance measure P?
+@A Predicting the species from four measurements
+@B 150 flowers already measured and labelled by botanists
+@C Accuracy: the share of unseen flowers classified correctly
+@D The four petal and sepal measurements
+@ANS C
+@EXP From the slide: T = predict the species from four measurements; E = 150 measured and labelled flowers; P = accuracy on unseen flowers.
+@WRONG A | That is the task T.
+@WRONG B | That is the experience E.
+@WRONG D | Those are the features (inputs).
+
+@Q tf 1
+In the model y = f(X) + ε, the target y is the independent variable and the features X are the dependent variables.
+@ANS False
+@EXP The other way round. X (the features: sepal and petal measurements) are the independent variables: the inputs we measure. y (species, or petal width in the regression example) is the dependent variable, also called the target, label or response, because its value depends on X. ε is noise the model cannot explain.
+
+@Q mcq 2
+Predicting petal width (in cm) from petal length is an example of:
+@A Supervised classification
+@B Supervised regression
+@C Unsupervised clustering
+@D Reinforcement learning
+@ANS B
+@EXP The target is a continuous number, so it is regression; every training flower has a known width, so it is supervised. Classification predicts a category (species, spam/ham).
+@WRONG A | The output is a number, not a class.
+@WRONG C | The labels (widths) are used.
+@WRONG D | There are no actions or rewards.
+
+@Q mcq 3
+Tutorial question 2: predict a student's expected final grade from their Level 4 and Level 5 results. Which approach fits best?
+@A K-means clustering on the grades
+@B Supervised regression (e.g. linear regression) trained on past students' L4 and L5 results (features) and final grades (target)
+@C Reinforcement learning with rewards for good grades
+@D An unsupervised decision tree
+@ANS B
+@EXP We have historical labelled examples (past students with known final grades) and the target is a number, so this is supervised regression. Linear regression is the natural first model: ŷ = β<sub>0</sub> + β<sub>1</sub>·L4 + β<sub>2</sub>·L5.
+@WRONG A | Clustering does not predict a known numeric target.
+@WRONG C | There is no agent acting in an environment.
+@WRONG D | Decision trees are supervised. A regression tree could work, but "unsupervised decision tree" is not a thing.
+
+@Q mcq 3
+Tutorial question 3: group customers into unknown buying behaviours from their purchase information. Which algorithm fits?
+@A Linear regression
+@B K-means clustering
+@C Decision-tree classification
+@D Q-learning
+@ANS B
+@EXP There are no labels (the behaviours are unknown), so this is unsupervised learning, and grouping similar customers is clustering. Customer segmentation is the lecture's own example of unsupervised learning.
+@WRONG A | Needs a numeric target.
+@WRONG C | Needs known class labels.
+@WRONG D | Needs an agent, actions and rewards.
+
+@Q mcq 3
+What is the correct order of the ML pipeline in the lecture?
+@A Collect → define problem → train → clean → explore → evaluate
+@B Define problem → collect data → explore (EDA) → clean data → engineer features → split &amp; scale → train &amp; tune → evaluate &amp; deploy
+@C Train → evaluate → collect → clean → define problem
+@D Explore → train → split → scale → clean → deploy
+@ANS B
+@EXP "Most of the work in a real project happens before a model is ever trained." Exploration comes before cleaning because EDA shows what needs cleaning and which features matter.
+@WRONG A | You define the problem first and train after cleaning.
+@WRONG C | You cannot train before collecting data.
+@WRONG D | Data must be split and scaled before training.
+
+@Q tf 1
+Fitting a StandardScaler on all 150 Iris flowers before splitting into training and test sets makes the test score too optimistic.
+@ANS True
+@EXP That is data leakage: the test set's mean and spread leak into training. Correct practice: scaler.fit_transform(X_train), then scaler.transform(X_test), or use a Pipeline (make_pipeline(StandardScaler(), KNeighborsClassifier())) so it cannot happen by accident.
+
+@Q mcq 3
+In the lecture's stratified 60/20/20 split of 150 flowers, what is the validation set (30 flowers) used for?
+@A To learn the model's parameters (slope, splits, centroids)
+@B To compare models and tune hyperparameters such as tree depth
+@C To give the final, honest estimate on unseen data
+@D Nothing; it is discarded
+@ANS B
+@EXP Training set (90): learn parameters. Validation set (30): compare models and tune hyperparameters. Test set (30): "locked away until the end", giving an honest estimate. Stratified means each split keeps the 1/3, 1/3, 1/3 species mix.
+@WRONG A | That is the training set.
+@WRONG C | That is the test set.
+@WRONG D | It is used for tuning.
+
+@Q mcq 3
+Sepal length has min 4.3 cm and max 7.9 cm. What is the min–max normalised value of a sepal length of 5.1 cm?
+@A 0.22
+@B 0.65
+@C −0.90
+@D 1.19
+@ANS A
+@EXP x′ = (x − min)/(max − min) = (5.1 − 4.3)/(7.9 − 4.3) = 0.8/3.6 ≈ 0.22, matching the slide's table for the first Setosa flower. Min–max squashes values into [0, 1].
+@WRONG B | Not the result of the formula.
+@WRONG C | −0.90 is the standardised (z) value for the same flower.
+@WRONG D | Min–max values cannot exceed 1 for data inside the training range.
+
+@Q mcq 3
+Sepal length has mean 5.84 cm and standard deviation 0.83 cm. What is the standardised (z) value of a flower with sepal length 5.1 cm?
+@A About −0.89
+@B About +0.89
+@C About 0.22
+@D About −0.74
+@ANS A
+@EXP z = (x − μ)/σ = (5.1 − 5.84)/0.83 = −0.74/0.83 ≈ −0.89 (the slide shows −0.90 using unrounded mean and sd). Negative means below average. Standardised data has mean 0 and sd 1, with no fixed range.
+@WRONG B | The sign is wrong: 5.1 is below the mean.
+@WRONG C | That is the min–max value.
+@WRONG D | −0.74 is x − μ before dividing by σ.
+
+@Q mcq 2
+Which of these models does NOT need feature scaling, according to the lecture?
+@A K-nearest neighbours
+@B K-means
+@C Decision tree
+@D Neural network trained by gradient descent
+@ANS C
+@EXP Trees split one feature at a time at a threshold, so a feature's scale does not change which split is best. Scaling is needed for distance-based or gradient-based methods (KNN, k-means, SVM, gradient descent, neural networks, PCA), where the feature with the largest range would otherwise dominate.
+@WRONG A | Distance-based, so it needs scaling.
+@WRONG B | Distance-based, so it needs scaling.
+@WRONG D | Gradient-based; scaling helps it converge faster.
+
+@Q mcq 3
+The Iris regression line is ŷ = −0.357 + 0.413x (x = petal length in cm). What petal width does it predict for a petal length of 4.5 cm?
+@A 1.50 cm
+@B 1.86 cm
+@C 0.41 cm
+@D 2.21 cm
+@ANS A
+@EXP ŷ = −0.357 + 0.413 × 4.5 = −0.357 + 1.8585 ≈ 1.50 cm (the slide's own example).
+@WRONG B | 1.86 forgets the intercept.
+@WRONG C | 0.41 is just the slope.
+@WRONG D | 2.21 adds the intercept instead of subtracting it.
+
+@Q mcq 2
+How should the slope β<sub>1</sub> = 0.413 in ŷ = −0.357 + 0.413x be read?
+@A When petal length is 0, predicted width is 0.413 cm
+@B For every extra 1 cm of petal length, predicted petal width rises by about 0.41 cm
+@C The model explains 41.3% of the variance
+@D 41.3% of flowers are predicted correctly
+@ANS B
+@EXP The slope is the change in ŷ per unit change in x. The intercept (−0.357) is the prediction at x = 0; here it has no physical meaning and just positions the line.
+@WRONG A | That describes the intercept, and the intercept is −0.357.
+@WRONG C | Variance explained is R² (0.928 on the test set).
+@WRONG D | Regression has no "correctly classified" share.
+
+@Q mcq 2
+A flower's point lies above the regression line. What is its residual, and what does that mean?
+@A Positive residual (y − ŷ &gt; 0): the model under-predicted
+@B Negative residual: the model under-predicted
+@C Positive residual: the model over-predicted
+@D Zero residual: the prediction was perfect
+@ANS A
+@EXP Residual e<sub>i</sub> = y<sub>i</sub> − ŷ<sub>i</sub>. Above the line, the actual y is larger than the prediction, so the residual is positive (under-prediction). Below the line it is negative (over-prediction).
+@WRONG B | A negative residual means the point is below the line.
+@WRONG C | Over-prediction gives a negative residual.
+@WRONG D | Only points exactly on the line have zero residual.
+
+@Q mcq 3
+Why does linear regression's loss square the errors (MSE)?
+@A So that errors above and below the line do not cancel, and big errors are punished more; it also gives a smooth bowl-shaped loss with one minimum
+@B So that the loss can be negative
+@C Because squaring makes the model non-linear
+@D To make all errors count equally regardless of size
+@ANS A
+@EXP The slide: squaring makes every error non-negative; an error of 2 costs 4 while 0.5 costs only 0.25; the loss J(β<sub>0</sub>, β<sub>1</sub>) is a smooth bowl with one minimum, found by calculus (OLS) or gradient descent.
+@WRONG B | Squares are never negative.
+@WRONG C | The model ŷ = β<sub>0</sub> + β<sub>1</sub>x stays linear.
+@WRONG D | That describes MAE (absolute error), not MSE.
+
+@Q mcq 5
+Five flowers give x̄ = 3.88, ȳ = 1.34, Σ(x − x̄)(y − ȳ) = 5.604 and Σ(x − x̄)² = 10.748. What are the OLS slope and intercept?
+@A β<sub>1</sub> ≈ 0.521, β<sub>0</sub> ≈ −0.68
+@B β<sub>1</sub> ≈ 1.918, β<sub>0</sub> ≈ −6.10
+@C β<sub>1</sub> ≈ 0.521, β<sub>0</sub> ≈ 3.36
+@D β<sub>1</sub> ≈ 0.345, β<sub>0</sub> ≈ 0.00
+@ANS A
+@EXP β<sub>1</sub> = cross-products / sum of squares of x = 5.604 / 10.748 ≈ 0.521. β<sub>0</sub> = ȳ − β<sub>1</sub>x̄ = 1.34 − 0.521 × 3.88 ≈ −0.68. The fitted line always passes through (x̄, ȳ). This is the slide's worked example (ŷ = −0.681 + 0.521x).
+@WRONG B | The fraction is inverted (10.748 / 5.604).
+@WRONG C | The intercept must subtract β<sub>1</sub>x̄ from ȳ.
+@WRONG D | Not derived from the given sums.
+
+@Q mcq 3
+Which is the gradient-descent update rule for a parameter β with learning rate α?
+@A β ← β + α·∂J/∂β
+@B β ← β − α·∂J/∂β
+@C β ← α·β
+@D β ← ∂J/∂β
+@ANS B
+@EXP Move against the gradient (downhill on the loss) by a small step: start anywhere → measure the slope → step downhill → repeat until flat (convergence). On Iris, after about 1,000 iterations with α = 0.02 it reaches β<sub>0</sub> = −0.357 and β<sub>1</sub> = 0.413, the same as OLS.
+@WRONG A | Adding the gradient moves uphill and increases the loss.
+@WRONG C | Not gradient descent.
+@WRONG D | That throws away the current value and ignores α.
+
+@Q mcq 4 fig=lr_curves
+Three gradient-descent runs on the same data differ only in learning rate. Which statement is correct?
+@A X: learning rate too large; Y: about right; Z: too small
+@B X: too small; Y: about right; Z: too large (it overshoots and the loss explodes)
+@C All three use the same learning rate
+@D Z converges fastest
+@ANS B
+@EXP X decreases very slowly (lecture: α = 0.002, "after 60 steps still far from the minimum"). Y falls fast and steadily (α = 0.02). Z rises: steps overshoot the minimum and the loss diverges (α = 0.07, "the loss explodes"). Week 8 says the same: too high oscillates or diverges, too small gets stuck.
+@WRONG A | A too-large rate makes the loss grow (Z), not shrink slowly.
+@WRONG C | Their behaviour clearly differs.
+@WRONG D | Z diverges; it never converges.
+
+@Q mcq 3
+On 30 test flowers the regression has R² = 0.928. What does this mean?
+@A 92.8% of flowers are classified correctly
+@B The line explains about 93% of the variation in petal width; 1 is perfect and 0 is no better than predicting the mean
+@C The average error is 0.928 cm
+@D The slope is 0.928
+@ANS B
+@EXP R² = 1 − SS<sub>res</sub>/SS<sub>tot</sub>: the share of variance explained. Other test metrics on the slide: MAE 0.168 cm (average error size), MSE 0.046, RMSE 0.214 cm (= √MSE, in the original units).
+@WRONG A | R² is a regression metric, not classification accuracy.
+@WRONG C | That would be MAE (0.168 cm).
+@WRONG D | The slope is 0.413.
+
+@Q mcq 4
+A regression model makes three errors (y − ŷ): +1, −2 and +3. What are the MAE, MSE and RMSE?
+@A MAE 0.67, MSE 4.67, RMSE 2.16
+@B MAE 2, MSE 4.67, RMSE 2.16
+@C MAE 2, MSE 14, RMSE 3.74
+@D MAE 6, MSE 14, RMSE 3.74
+@ANS B
+@EXP MAE = (|1| + |−2| + |3|)/3 = 6/3 = 2. MSE = (1 + 4 + 9)/3 = 14/3 ≈ 4.67. RMSE = √4.67 ≈ 2.16. RMSE ≥ MAE because squaring weights the large error (3) more.
+@WRONG A | 0.67 averages the signed errors (2/3), which lets them cancel; MAE uses absolute values.
+@WRONG C | 14 is the sum of squares, not the mean.
+@WRONG D | These are sums, not means.
+
+@Q mcq 3
+A tree node contains 40 Versicolor and 10 Virginica flowers. What is its Gini impurity?
+@A 0.20
+@B 0.32
+@C 0.50
+@D 0.68
+@ANS B
+@EXP p = 40/50 = 0.8 and 10/50 = 0.2. Gini = 1 − (0.8² + 0.2²) = 1 − (0.64 + 0.04) = 0.32. Benchmarks: a pure node = 0; 50/50 of two classes = 0.5; three equal classes = 0.667.
+@WRONG A | 0.2 is the minority proportion, not the Gini.
+@WRONG C | 0.5 would need a 50/50 split.
+@WRONG D | 0.68 is Σp², before subtracting from 1.
+
+@Q mcq 4
+Root (150 flowers, Gini 0.667). Split A sends 50 Setosa left (Gini 0) and 100 flowers (50/50 Versicolor/Virginica, Gini 0.5) right. What are the weighted Gini and the gain of split A?
+@A Weighted 0.333, gain 0.333
+@B Weighted 0.500, gain 0.167
+@C Weighted 0.250, gain 0.417
+@D Weighted 0.667, gain 0
+@ANS A
+@EXP Weighted Gini = (50/150)·0 + (100/150)·0.5 = 0.333. Gain = 0.667 − 0.333 = 0.333. Petal length ≤ 2.45 and petal width ≤ 0.80 tie with this gain, which is the best of all features, so either can be the root.
+@WRONG B | The right child must be weighted by 100/150.
+@WRONG C | Wrong weights.
+@WRONG D | The split clearly reduces impurity.
+
+@Q mcq 4
+Split B (sepal length ≤ 5.45) gives a left node of 52 flowers (Gini 0.237) and a right node of 98 (Gini 0.546). Compared with split A (weighted Gini 0.333), which split does the tree choose?
+@A Split B, because its left node has a lower Gini than split A's right node
+@B Split A, because split B's weighted Gini is about 0.439 (gain about 0.228), worse than A's 0.333 (gain 0.333)
+@C Split B, because it uses more flowers on the left
+@D Either, because they tie
+@ANS B
+@EXP Weighted Gini of B = (52/150)(0.237) + (98/150)(0.546) ≈ 0.082 + 0.357 = 0.439. The tree picks the lowest weighted Gini (= highest gain), which is split A. Each child must be weighted by its size.
+@WRONG A | Compare whole splits by weighted Gini, not single nodes.
+@WRONG C | Node size is used only as the weight.
+@WRONG D | 0.439 ≠ 0.333.
+
+@Q mcq 3 fig=dtree_iris
+Using the tree above, how is a flower with petal length 4.8 cm and petal width 1.9 cm classified?
+@A Setosa
+@B Versicolor
+@C Virginica
+@D It cannot be classified
+@ANS C
+@EXP Root: petal length ≤ 2.45? No (4.8), so go right. Petal width ≤ 1.75? No (1.9), so go right to the Virginica leaf. A leaf predicts the majority class of the training flowers that reached it.
+@WRONG A | Only flowers with petal length ≤ 2.45 reach Setosa.
+@WRONG B | Versicolor needs petal width ≤ 1.75.
+@WRONG D | Every input reaches exactly one leaf.
+
+@Q mcq 3 fig=depth_acc
+The chart shows training and test accuracy against maximum tree depth. Which depth should you choose, and why?
+@A Depth 5, because training accuracy is 100%
+@B Depth 3, because it has the best test accuracy (0.967); deeper trees memorise the training data (overfitting)
+@C Depth 1, because it is the simplest
+@D Depth 6, because more depth is always better
+@ANS B
+@EXP The lecture: "deeper trees memorise the training data (100% at depth 5) while test accuracy falls to 0.933. Depth 3 gives the best test score: 0.967." Growth is controlled with max_depth, min_samples_split, min_samples_leaf and criterion (Gini or entropy). Strictly, the depth should be tuned on a validation set, keeping the test set for the final estimate.
+@WRONG A | Perfect training accuracy is a symptom of overfitting.
+@WRONG C | Depth 1 underfits (about 0.63–0.67).
+@WRONG D | Test accuracy stops improving after depth 3.
+
+@Q tf 1
+A deeper decision tree always gives better accuracy on unseen test data.
+@ANS False
+@EXP A deeper tree always fits the training data at least as well, but beyond some depth it learns noise (overfitting) and test accuracy falls. Limit depth (or minimum samples per leaf) to generalise.
+
+@Q mcq 3
+1-D data: 1, 2, 6, 7, 8. K-means with K = 2 starts with centroids c1 = 1 and c2 = 2. After the first assign step and update step, where are the centroids?
+@A c1 = 1, c2 = 5.75
+@B c1 = 1.5, c2 = 7
+@C c1 = 1, c2 = 2
+@D c1 = 4.8, c2 = 4.8
+@ANS A
+@EXP Assign: 1 is nearest c1; 2, 6, 7, 8 are nearest c2 (2 sits exactly on c2). Update: c1 = mean(1) = 1; c2 = mean(2, 6, 7, 8) = 23/4 = 5.75. In the next iteration 2 is closer to c1 (distance 1 vs 3.75), giving c1 = 1.5, c2 = 7, and then nothing changes (converged).
+@WRONG B | That is after the second iteration.
+@WRONG C | Those are the starting centroids; the update step moves them.
+@WRONG D | That is the mean of all points, i.e. K = 1.
+
+@Q mcq 3 fig=elbow
+The elbow plot shows inertia (WCSS) for K = 1…10 on Iris. Which K does the elbow method choose?
+@A K = 1
+@B K = 3
+@C K = 7
+@D K = 10, because inertia is lowest there
+@ANS B
+@EXP Inertia drops sharply from K = 1 (681.4) to 2 (152.3) to 3 (78.9), then only slowly (57.2 at K = 4). The "bend" is at K = 3, where an extra cluster gives little improvement. It matches the 3 species.
+@WRONG A | One cluster has huge inertia.
+@WRONG C | Past the elbow, extra clusters add little.
+@WRONG D | Inertia always falls as K grows (K = n gives 0), so the minimum is never the right choice.
+
+@Q tf 1
+In k-means, inertia (the within-cluster sum of squares) never increases when K is increased, so choosing the K with the lowest inertia is not a sensible way to pick K.
+@ANS True
+@EXP More centroids can only make points closer to their nearest centroid (681.4 → 152.3 → 78.9 → 57.2 …), reaching 0 when every point is its own cluster. That is why we look for the elbow instead of the minimum.
+
+@Q mcq 3
+K-means with K = 3 on Iris (no labels used) is compared with the true species: Cluster 1 = 50 Setosa; Cluster 2 = 48 Versicolor + 14 Virginica; Cluster 3 = 2 Versicolor + 36 Virginica. What does this show?
+@A K-means failed completely
+@B Setosa is recovered perfectly; Versicolor and Virginica overlap, so 16 flowers land in the "wrong" cluster (134/150 match)
+@C K-means used the species labels during training
+@D All three species are recovered perfectly
+@ANS B
+@EXP 50 + 48 + 36 = 134 of 150 match (adjusted Rand index 0.73). K-means only sees distances, not species, so where two species overlap in feature space some flowers are grouped with the other species.
+@WRONG A | 134/150 is a strong result.
+@WRONG C | "0 labels used for training".
+@WRONG D | 16 flowers are mixed between Versicolor and Virginica.
+
+@Q mcq 2
+What is the Euclidean distance between the points (1, 2) and (4, 6)?
+@A 3
+@B 4
+@C 5
+@D 7
+@ANS C
+@EXP d = √((4 − 1)² + (6 − 2)²) = √(9 + 16) = √25 = 5. K-means assigns each point to the centroid with the smallest such distance: d(x, μ) = √Σ<sub>j</sub>(x<sub>j</sub> − μ<sub>j</sub>)².
+@WRONG A | Only the x difference.
+@WRONG B | Only the y difference.
+@WRONG D | 3 + 4 is the Manhattan distance.
+
+@Q mcq 2
+In reinforcement learning, what is a policy π?
+@A Numerical feedback after an action
+@B A mapping from states to actions: a strategy for which action to take in each state
+@C The current situation of the agent
+@D The dataset of correct answers
+@ANS B
+@EXP Key RL terms: agent (learner and decision maker), environment (everything it interacts with), state s, action a, reward r (numerical feedback), policy π (state → action). There is no dataset of correct answers; the agent learns by trial and error to maximise total reward.
+@WRONG A | That is the reward.
+@WRONG C | That is the state.
+@WRONG D | RL has no labelled dataset.
+
+@Q mcq 4
+Q-learning update Q(s, a) ← Q(s, a) + α[r + γ·max<sub>a′</sub>Q(s′, a′) − Q(s, a)]. Current Q(s, a) = 2, α = 0.5, r = 1, γ = 0.9, max<sub>a′</sub>Q(s′, a′) = 4. What is the new Q(s, a)?
+@A 2.6
+@B 3.3
+@C 4.6
+@D 5.6
+@ANS B
+@EXP Target = r + γ·max Q(s′) = 1 + 0.9 × 4 = 4.6. Error = 4.6 − 2 = 2.6. New Q = 2 + 0.5 × 2.6 = 3.3. α is the learning rate and γ discounts future rewards.
+@WRONG A | 2.6 is the error term, not the new value.
+@WRONG C | 4.6 is the target; with α = 0.5 we move only halfway towards it.
+@WRONG D | Adds the target to the old value.
+
+@Q mcq 2
+An ε-greedy agent with ε = 0.1 will:
+@A Always take the best-known action
+@B Take a random action with probability 0.1 (explore) and the best-known action otherwise (exploit)
+@C Take a random action 90% of the time
+@D Stop learning after 10% of episodes
+@ANS B
+@EXP Exploration vs exploitation: exploit = take the action known to be good; explore = try something new that might be better. ε-greedy explores at random with probability ε.
+@WRONG A | That is pure greedy, which never explores.
+@WRONG C | That would be ε = 0.9.
+@WRONG D | ε is a probability per decision, not a stopping rule.
+
+@Q mcq 5
+KNN on 30 test flowers gives this confusion matrix (rows = actual, columns = predicted):
+
+<table><tr><th></th><th>Setosa</th><th>Versicolor</th><th>Virginica</th></tr><tr><th>Setosa</th><td>10</td><td>0</td><td>0</td></tr><tr><th>Versicolor</th><td>0</td><td>10</td><td>0</td></tr><tr><th>Virginica</th><td>0</td><td>2</td><td>8</td></tr></table>
+
+Treating Versicolor as the positive class, what are its precision, recall and F1-score?
+@A Precision 1.000, recall 0.833, F1 0.909
+@B Precision 0.833, recall 1.000, F1 0.909
+@C Precision 0.833, recall 0.800, F1 0.816
+@D Precision 0.933, recall 0.933, F1 0.933
+@ANS B
+@EXP TP = 10 (Versicolor predicted Versicolor), FN = 0, FP = 2 (the two Virginica called Versicolor), TN = 18. Precision = 10/(10 + 2) = 0.833. Recall = 10/(10 + 0) = 1.0. F1 = 2 × 0.833 × 1/(0.833 + 1) = 0.909. Overall accuracy = 28/30 = 0.933.
+@WRONG A | Precision and recall are swapped.
+@WRONG C | 0.800 is Virginica's recall (8/10).
+@WRONG D | 0.933 is the overall accuracy.
+
+@Q mcq 4
+A classifier gives TP = 30, FP = 10, FN = 20, TN = 40. What are its accuracy, precision and recall?
+@A Accuracy 0.70, precision 0.75, recall 0.60
+@B Accuracy 0.70, precision 0.60, recall 0.75
+@C Accuracy 0.40, precision 0.75, recall 0.60
+@D Accuracy 0.75, precision 0.70, recall 0.60
+@ANS A
+@EXP Total = 100. Accuracy = (30 + 40)/100 = 0.70. Precision = 30/(30 + 10) = 0.75. Recall = 30/(30 + 20) = 0.60. F1 = 2(0.75)(0.60)/(1.35) ≈ 0.667.
+@WRONG B | Precision and recall are swapped.
+@WRONG C | Accuracy counts TN too.
+@WRONG D | Accuracy and precision are swapped.
+
+@Q mcq 2
+In disease screening, missing a sick patient (a false negative) is very costly. Which metric should you focus on?
+@A Precision
+@B Recall
+@C Accuracy
+@D Inertia
+@ANS B
+@EXP Recall = TP/(TP + FN) measures how many real positives were found, so missing sick patients lowers it. Precision matters when false positives are costly (a spam filter hiding a real email). Accuracy suits balanced classes where all errors cost the same. F1 suits imbalanced classes where you need both.
+@WRONG A | Precision penalises false positives, not false negatives.
+@WRONG C | Accuracy can look high while missing rare positives.
+@WRONG D | Inertia is a clustering measure.
+
+@Q mcq 2
+In the classification report, the "macro average" of precision is:
+@A Precision computed on the largest class only
+@B The plain mean of the per-class precisions
+@C Always equal to accuracy
+@D TP divided by the total number of samples
+@ANS B
+@EXP Macro average = average of the per-class values, each class counting equally. Iris: (1.000 + 0.833 + 1.000)/3 = 0.944.
+@WRONG A | It uses every class.
+@WRONG C | Here macro precision (0.944) ≠ accuracy (0.933).
+@WRONG D | Not a definition of precision.
+
+@Q mcq 2
+Which pre-processing step does the lecture recommend for outliers?
+@A Always delete every point beyond the mean
+@B Detect them with the IQR rule (below Q1 − 1.5·IQR or above Q3 + 1.5·IQR) or z-scores, and investigate before removing
+@C Replace all of them with zero
+@D Ignore outliers, since they never affect models
+@ANS B
+@EXP The slide: "Outliers: detect with the IQR rule or z-scores; investigate before removing." Iris has 4 outliers in sepal width (IQR rule). Other steps: missing values (drop or impute with mean, median or mode; Iris has 0), duplicates (Iris has 1), and encoding labels as numbers.
+@WRONG A | Half the data lies beyond the mean, so this deletes half the data.
+@WRONG C | That distorts the data.
+@WRONG D | Outliers can strongly affect distance- and squared-error-based models.
+
+@Q mcq 2
+Creating a new feature "petal area = petal length × petal width" is an example of:
+@A Data leakage
+@B Feature engineering (creating a feature)
+@C Label encoding
+@D Hyperparameter tuning
+@ANS B
+@EXP Feature engineering covers creating (combine features, e.g. petal area), transforming (log, square root, polynomial), encoding (one-hot, label) and selecting (keep informative features) features. Petal area separates the three species well.
+@WRONG A | Leakage means using test information in training.
+@WRONG C | Encoding turns categories into numbers.
+@WRONG D | Tuning sets settings such as max_depth.

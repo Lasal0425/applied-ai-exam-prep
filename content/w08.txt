@@ -1,0 +1,347 @@
+@WEEK w8 | Week 8 · Neural networks | Lecture "Neural Networks" (Dr Ester Bonmati), Tutorial Artificial Neural Networks, AIMA Chapter 21
+@KEY <b>Perceptron</b> (one neuron, the building block of NNs; mimics a brain neuron, of which we have about 86 billion): inputs x<sub>i</sub>, one weight w<sub>i</sub> per input (how much it matters), a bias b (shifts the threshold). Weighted sum z = Σ w<sub>i</sub>x<sub>i</sub> + b; activation turns z into an output, e.g. step: y = 1 if z &gt; 0 else 0. Computing input → output is <b>forward propagation</b>.
+@KEY <b>Perceptron learning rule:</b> w ← w + η(t − y)x and b ← b + η(t − y), with η = learning rate, t = label, y = prediction. Right answer: t − y = 0, no change. Predicted 1 but t = 0: subtract the input. Predicted 0 but t = 1: add it. Loop over the whole dataset many times, because one fix can break another.
+@KEY <b>Limits:</b> one perceptron draws one straight line (plane, hyperplane), so it only solves <b>linearly separable</b> problems. It fails on XOR, circles and spirals. A <b>hidden layer</b> fixes this: XOR = OR − AND (two hidden neurons, output weights 1 and −1).
+@KEY <b>Multi-layer networks:</b> input layer (one unit per feature, e.g. 4 for Iris, 180 for a 15×12 image), hidden layers (no strict rule on how many; more complex problems need more), output layer. Dense = fully connected. Non-linear activations let networks learn complex mappings. GPT-3: 96 transformer layers, 175 billion parameters.
+@KEY <b>Training:</b> randomly initialise weights → forward pass → loss → backpropagation computes gradients (computationally expensive) → update by a small step (learning rate) → repeat for many epochs until no improvement. Loss: binary classification = sigmoid + cross-entropy; multiclass = softmax + cross-entropy; regression = MSE. The loss must be differentiable.
+@KEY <b>Softmax:</b> softmax(z)<sub>i</sub> = e<sup>z<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup>; outputs sum to 1. A cat/dog network shown a cow must still answer cat or dog.
+@KEY <b>Problems:</b> learning rate too high → oscillates or diverges; too small → stuck or slow. <b>Overfitting</b> (memorising the training data; validation accuracy falls while training accuracy rises) → regularise with dropout (set some activations to 0, usually 0.5, during training) and early stopping.
+@KEY <b>Evaluation:</b> on imbalanced data accuracy can mislead. A spam filter that always says "no spam" scores 99% if 99 of 100 emails are good, but catches no spam. Use the confusion matrix, precision and recall. Start a project with the question, not the dataset.
+@READ 3Blue1Brown: But what is a neural network? (video) | https://www.youtube.com/watch?v=aircAruvnKk
+@READ 3Blue1Brown: Gradient descent (video) | https://www.youtube.com/watch?v=IHZwWFHWa-w
+@READ 3Blue1Brown: Backpropagation (video) | https://www.youtube.com/watch?v=Ilg3gGewQ5U
+@READ StatQuest: Backpropagation main ideas (from the slide) | https://www.youtube.com/watch?v=IN2XmBhILt4
+@READ TensorFlow Playground (train a tiny NN in your browser) | https://playground.tensorflow.org/
+@READ TensorFlow/Keras classification tutorial (from the slide) | https://www.tensorflow.org/tutorials/keras/classification
+
+@Q mcq 4 fig=perc_tut
+Tutorial question 1a: compute the output y of this perceptron for x<sub>1</sub> = 5 and x<sub>2</sub> = 10.
+@A z = 24, y = 1
+@B z = 25, y = 1
+@C z = 24, y = 0
+@D z = 4, y = 0
+@ANS A
+@EXP z = 3·x<sub>1</sub> + 1·x<sub>2</sub> + (−1)·1 = 15 + 10 − 1 = 24. The activation outputs 1 if z ≥ 10, so y = 1.
+@WRONG B | Forgets the bias contribution of −1.
+@WRONG C | 24 ≥ 10, so the output is 1.
+@WRONG D | z = 4 belongs to part (b), x<sub>1</sub> = 1, x<sub>2</sub> = 2.
+
+@Q mcq 4 fig=perc_tut
+Tutorial question 1b: compute the output y for x<sub>1</sub> = 1 and x<sub>2</sub> = 2.
+@A z = 4, y = 0
+@B z = 5, y = 0
+@C z = 4, y = 1
+@D z = 6, y = 1
+@ANS A
+@EXP z = 3·1 + 1·2 − 1 = 4. Since 4 &lt; 10, y = 0.
+@WRONG B | Leaves out the bias (−1).
+@WRONG C | The threshold here is 10, not 0.
+@WRONG D | Adds the bias weight instead of subtracting it.
+
+@Q mcq 4 fig=perc_spam
+Email A has 3 exclamation marks, 1 link and "free" 3 times: x = (3, 1, 3). Using the weights shown (bias input 1, bias weight 0.6), what is z and the prediction?
+@A z = 2.9, spam
+@B z = 2.3, spam
+@C z = 0.8, spam
+@D z = −0.3, not spam
+@ANS A
+@EXP z = 3(−0.1) + 1(0.2) + 3(0.8) + 1(0.6) = −0.3 + 0.2 + 2.4 + 0.6 = 2.9 &gt; 0, so spam (correct for A).
+@WRONG B | Forgets the bias (0.6).
+@WRONG C | 0.8 is Email B's z.
+@WRONG D | −0.3 is only the exclamation-mark term.
+
+@Q mcq 4 fig=perc_spam
+Email B (x = (0, 1, 0)) is NOT spam. What does the perceptron with these starting weights predict, and what should happen?
+@A z = 0.8 → spam (wrong), so the weights or bias must be updated
+@B z = 0.2 → spam (wrong), so nothing changes
+@C z = 0 → not spam (correct)
+@D z = −0.8 → not spam (correct)
+@ANS A
+@EXP z = 0 + 0.2 + 0 + 0.6 = 0.8 &gt; 0, so it predicts spam, which is wrong. "What can we do to make our perceptron better? Update weights or bias."
+@WRONG B | The bias 0.6 is left out, and a wrong prediction must change the weights.
+@WRONG C | 0.8 ≠ 0.
+@WRONG D | The sign is wrong.
+
+@Q mcq 5 fig=perc_spam
+Apply the perceptron learning rule once to Email B (x = (0, 1, 0), label t = 0, prediction y = 1) with η = 0.25. What are the new w<sub>2</sub> and b?
+@A w<sub>2</sub> = −0.05, b = 0.35
+@B w<sub>2</sub> = 0.45, b = 0.85
+@C w<sub>2</sub> = −0.05, b = 0.6
+@D w<sub>2</sub> = 0.2, b = 0.35
+@ANS A
+@EXP t − y = 0 − 1 = −1. w<sub>2</sub> ← 0.2 + 0.25(−1)(1) = −0.05. b ← 0.6 + 0.25(−1) = 0.35. w<sub>1</sub> and w<sub>3</sub> do not change, because their inputs are 0. New z for B = −0.05 + 0.35 = 0.30, still spam, so a second update is needed: w<sub>2</sub> = −0.30, b = 0.10, z = −0.20 → not spam. (Slide 31.)
+@WRONG B | Adding η·x is for predicting 0 when the label is 1.
+@WRONG C | The bias is updated too: b ← b + η(t − y).
+@WRONG D | w<sub>2</sub>'s input is 1, so w<sub>2</sub> changes.
+
+@Q tf 1
+When a perceptron classifies an example correctly, the learning rule leaves its weights unchanged.
+@ANS True
+@EXP If y = t then (t − y) = 0, so w ← w + η·0·x = w. Weights move only on mistakes, and in the direction that pushes z the right way.
+
+@Q tf 1
+Fixing one misclassified example with the perceptron rule can make another example that was correct become wrong.
+@ANS True
+@EXP Slide 31: after fixing Email B, Email D (1 "!", 2 links, no "free") goes from z = 0.9 (spam ✓) to −0.6 (missed ✗). "One fix can break another. Hence: loop over many examples… Iterate through the whole dataset."
+
+@Q mcq 3
+Student example from the lecture: z = 0.6·hours + 0.04·attendance − 5, and the student passes if z &gt; 0. A student studies 8 hours a week with 90% attendance. What is z and the prediction?
+@A 3.4, pass
+@B −1.8, fail
+@C 8.4, pass
+@D −0.4, fail
+@ANS A
+@EXP z = 0.6 × 8 + 0.04 × 90 − 5 = 4.8 + 3.6 − 5 = 3.4 &gt; 0, so pass. (The slide's other rows: (2, 50) → −1.8 fail; (3, 70) → −0.4 fail; (6, 95) → 2.4 pass.)
+@WRONG B | That is the (2 hours, 50%) student.
+@WRONG C | Forgets the bias −5.
+@WRONG D | That is the (3 hours, 70%) student.
+
+@Q mcq 3 fig=perc_gate
+This perceptron has w<sub>1</sub> = w<sub>2</sub> = 1, bias weight −1.5 and step activation (1 if z &gt; 0). Which logic function does it compute for binary inputs?
+@A OR
+@B AND
+@C XOR
+@D NOT x<sub>1</sub>
+@ANS B
+@EXP (0,0): z = −1.5 → 0; (0,1): −0.5 → 0; (1,0): −0.5 → 0; (1,1): 0.5 → 1. Only both inputs on gives 1: AND. With a bias of −0.5 it would compute OR.
+@WRONG A | OR would output 1 for (0,1) and (1,0).
+@WRONG C | XOR is not linearly separable, so no single perceptron computes it.
+@WRONG D | The output depends on both inputs.
+
+@Q mcq 3 fig=xor
+Why can a single perceptron not compute XOR?
+@A XOR has too many inputs
+@B The points with output 1, (0,1) and (1,0), cannot be separated from (0,0) and (1,1) by one straight line; XOR is not linearly separable
+@C The learning rate is always too small
+@D XOR needs a softmax output
+@ANS B
+@EXP A perceptron's decision boundary is one line (2 inputs), plane (3) or hyperplane (more), so it can only solve linearly separable problems. It fails for XOR, circular or spiral patterns, and anything needing a curved or disjoint boundary. Two lines are needed, which means a hidden layer.
+@WRONG A | XOR has only two inputs.
+@WRONG C | No learning rate can find weights that do not exist.
+@WRONG D | The problem is the linear boundary, not the output function.
+
+@Q mcq 4
+The lecture builds XOR from a hidden layer with an OR neuron and an AND neuron, feeding an output neuron with weights +1 (from OR) and −1 (from AND) and step activation (1 if z &gt; 0). What does the network output for input (1, 1)?
+@A 1, because OR = 1
+@B 0, because z = 1·OR − 1·AND = 1 − 1 = 0, which is not &gt; 0
+@C 2
+@D −1
+@ANS B
+@EXP (1,1): OR = 1, AND = 1, so z = 1 − 1 = 0 → 0. (0,1) or (1,0): OR = 1, AND = 0, z = 1 → 1. (0,0): z = 0 → 0. That is exactly XOR: "Can we compute XOR? Yes, we can!"
+@WRONG A | The AND neuron cancels the OR neuron.
+@WRONG C | The step activation outputs only 0 or 1.
+@WRONG D | The step activation outputs only 0 or 1, never a negative value.
+
+@Q mcq 2
+Lecture poll: how many weights does each input of a perceptron have?
+@A None
+@B One
+@C One per output class
+@D As many as there are inputs
+@ANS B
+@EXP Each input x<sub>i</sub> has exactly one weight w<sub>i</sub> into the neuron (plus one bias for the neuron). In a multi-layer network each output has its own weight for each input: "each output has its own weight for each input".
+@WRONG A | The weights are what is learned.
+@WRONG C | That applies to a layer with several output neurons, not a single perceptron.
+@WRONG D | Each input has a single weight into a given neuron.
+
+@Q mcq 2
+Lecture polls: how many inputs can a perceptron have, and how many hidden layers can a network have?
+@A At most 2 inputs; at most 1 hidden layer
+@B Any number of inputs; any number of hidden layers (no strict rule; more complex problems need more)
+@C Exactly 4 inputs; exactly 3 hidden layers
+@D Any number of inputs; no hidden layers allowed
+@ANS B
+@EXP The number of inputs depends on the data (4 for Iris, 180 for a 15×12 image). "The number of hidden layers and units depends on the complexity of the problem and there is no strict rule." GPT-3 has 96 transformer layers.
+@WRONG A | Not limited.
+@WRONG C | Not fixed.
+@WRONG D | Hidden layers are what let networks learn non-linear boundaries.
+
+@Q mcq 3
+A network classifies 15 × 12-pixel greyscale images as dog / no dog. How many input units and output units does the lecture use?
+@A 27 inputs, 2 outputs
+@B 180 inputs, 1 output (0 or 1)
+@C 15 inputs, 12 outputs
+@D 1 input, 180 outputs
+@ANS B
+@EXP Flatten the image: 15 × 12 = 180 pixels, one input unit each. One label to predict (dog or not), so 1 output. Flattening loses the 2-D layout, which is why CNNs come next (Week 9).
+@WRONG A | 15 + 12 is not the pixel count.
+@WRONG C | Rows and columns are not inputs and outputs.
+@WRONG D | Inputs and outputs are swapped.
+
+@Q mcq 4 fig=mlp342
+A fully connected network has 3 inputs, one hidden layer of 4 neurons and 2 outputs. How many trainable parameters (weights + biases) does it have?
+@A 20
+@B 24
+@C 26
+@D 9
+@ANS C
+@EXP Weights: 3 × 4 = 12 (input → hidden) + 4 × 2 = 8 (hidden → output) = 20. Biases: one per hidden and output neuron, 4 + 2 = 6. Total 26. Input units have no bias.
+@WRONG A | Weights only, without biases.
+@WRONG B | Miscounted biases.
+@WRONG D | Counts neurons, not connections.
+
+@Q mcq 5 fig=mlp_4_5_3_3
+How many trainable parameters does this 4–5–3–3 fully connected network (e.g. Iris: 4 features → 3 species) have?
+@A 44
+@B 55
+@C 15
+@D 60
+@ANS B
+@EXP Weights: 4·5 + 5·3 + 3·3 = 20 + 15 + 9 = 44. Biases: 5 + 3 + 3 = 11. Total 55. Parameter count = Σ (units in layer × units in next layer) + Σ (units in each non-input layer).
+@WRONG A | Weights only.
+@WRONG C | That is the number of neurons.
+@WRONG D | Not obtainable from the layer sizes.
+
+@Q mcq 3
+Which loss and output activation does the lecture pair with each task type?
+@A Binary classification: softmax + MSE; regression: sigmoid + cross-entropy
+@B Binary classification: sigmoid + cross-entropy; multiclass: softmax + cross-entropy; regression: mean squared error
+@C Every task uses ReLU + MAE
+@D Multiclass: sigmoid + MSE; binary: softmax + MAE
+@ANS B
+@EXP The reference slide: binary → cross-entropy loss with sigmoid; multiclass → cross-entropy with softmax; regression → MSE. Loss functions must be differentiable so gradients exist.
+@WRONG A | The pairings are mixed up.
+@WRONG C | ReLU is a hidden-layer activation, and MAE is just one regression loss.
+@WRONG D | The pairings are swapped.
+
+@Q mcq 4
+A cat/dog network outputs scores (logits) z<sub>cat</sub> = 2 and z<sub>dog</sub> = 1. Roughly what does softmax give?
+@A cat 0.67, dog 0.33
+@B cat 0.73, dog 0.27
+@C cat 2, dog 1
+@D cat 0.50, dog 0.50
+@ANS B
+@EXP softmax(z)<sub>cat</sub> = e²/(e² + e¹) = 7.39/(7.39 + 2.72) ≈ 0.73; dog ≈ 0.27. Outputs always sum to 1. The lecture's slide shows these values, and asks what the network says for a cow: it must still split 100% between cat and dog, e.g. 0.55/0.45.
+@WRONG A | 2/(2+1) normalises without the exponential.
+@WRONG C | These are raw scores, not probabilities.
+@WRONG D | The scores differ, so the probabilities differ.
+
+@Q mcq 3
+Put the training loop of a neural network in the right order.
+@A Update weights → find loss → randomly initialise → forward pass
+@B Randomly initialise weights → forward pass → compute loss → backpropagation computes gradients → update weights by a small step (learning rate) → repeat for many epochs
+@C Compute gradients → initialise → predict → stop
+@D Forward pass only, with no weight updates
+@ANS B
+@EXP Objective: find the weights with the lowest loss, by gradient descent. "Find how much the weights need to change (by computing the derivatives)… update weights by taking a small step [learning rate]… repeat until convergence [number of epochs]."
+@WRONG A | You cannot update before computing a loss.
+@WRONG C | Gradients need a prediction and a loss first.
+@WRONG D | That is inference, not training.
+
+@Q mcq 2
+What does backpropagation do?
+@A Computes the output from the inputs
+@B Computes the gradient of the loss for every weight by propagating errors backwards through the network
+@C Randomly re-initialises the weights each epoch
+@D Splits the data into training and validation sets
+@ANS B
+@EXP Backpropagation = "backward propagation of errors". It applies the chain rule layer by layer to get ∂Loss/∂w for every weight, which gradient descent then uses. The lecture notes it is computationally expensive.
+@WRONG A | That is forward propagation (inference).
+@WRONG C | Weights are initialised once, then updated.
+@WRONG D | Data splitting is a separate step.
+
+@Q mcq 3 fig=train_val
+The chart shows training and validation accuracy over 40 epochs. What is happening after about epoch 20?
+@A Underfitting: both curves are still rising
+@B Overfitting: training accuracy keeps rising towards 100% while validation accuracy falls, so stop around epoch 20 (early stopping)
+@C The learning rate is too small
+@D The model has converged perfectly
+@ANS B
+@EXP The network starts memorising the training data, so it generalises worse. The lecture's remedies: early stopping (stop before it overfits) and dropout. The best model is the one with the best validation accuracy.
+@WRONG A | The validation curve is falling, not rising.
+@WRONG C | A too-small learning rate shows as slow improvement on both curves.
+@WRONG D | A widening gap between the curves is not good convergence.
+
+@Q mcq 2
+What does dropout do?
+@A Removes training examples that are hard to classify
+@B Randomly sets some activations to 0 (often with probability 0.5) during training, to reduce overfitting
+@C Stops training early
+@D Lowers the learning rate each epoch
+@ANS B
+@EXP Dropout is a regularisation technique. No neuron can rely on any one other neuron, which reduces memorisation. It is used only during training; at inference all neurons are active.
+@WRONG A | Dropout drops activations, not data.
+@WRONG C | That is early stopping.
+@WRONG D | That is learning-rate decay.
+
+@Q mcq 2
+If the learning rate is too high, what happens to training?
+@A Training gets stuck and barely moves
+@B The loss oscillates or diverges
+@C The network automatically adds layers
+@D Nothing changes
+@ANS B
+@EXP The lecture: too high → oscillates or diverges (overshoots the minimum); too small → training can get stuck or be very slow. Week 7 showed the same on Iris regression (α = 0.07 explodes, α = 0.002 crawls).
+@WRONG A | That is a learning rate that is too small.
+@WRONG C | Architecture is fixed by the designer.
+@WRONG D | The learning rate controls the step size.
+
+@Q mcq 3
+A spam detector is tested on 100 emails: 99 are good and 1 is spam. It always says "no spam". What is its accuracy, and can we trust it?
+@A 1%; no
+@B 99%; no, because it never catches spam (recall 0)
+@C 99%; yes, because it is very accurate
+@D 50%; no
+@ANS B
+@EXP The confusion matrix has 0 caught spam, 1 missed, 0 good flagged and 99 good passed, so accuracy = 99/100. On imbalanced data, accuracy hides that the model is useless for the rare class. "Our spam detector… accuracy is 99%. Can we trust it?"
+@WRONG A | 1% would be its accuracy if it always said spam.
+@WRONG C | It never finds spam.
+@WRONG D | Not the computed value.
+
+@Q mcq 4
+Second spam detector on 100 emails (10 spam, 90 good): 6 spam caught, 4 spam missed, 3 good emails flagged, 87 good passed. What are its accuracy, precision and recall for "spam"?
+@A Accuracy 0.93, precision 0.67, recall 0.60
+@B Accuracy 0.93, precision 0.60, recall 0.67
+@C Accuracy 0.87, precision 0.67, recall 0.60
+@D Accuracy 0.99, precision 1.00, recall 0.06
+@ANS A
+@EXP TP = 6, FN = 4, FP = 3, TN = 87. Accuracy = (6 + 87)/100 = 0.93. Precision = 6/(6 + 3) ≈ 0.67. Recall = 6/(6 + 4) = 0.60. Lower accuracy than the "always no spam" model (0.99), but far more useful.
+@WRONG B | Precision and recall are swapped.
+@WRONG C | 0.87 counts only the TN.
+@WRONG D | Not this matrix.
+
+@Q tf 1
+"Dense layer" and "fully connected layer" mean the same thing.
+@ANS True
+@EXP Slide 44: "Dense layer == Fully connected layer". Every neuron receives input from every neuron in the previous layer.
+
+@Q mcq 2
+What is the main reason non-linear activation functions are used in hidden layers?
+@A They make the network train without data
+@B Without them, stacked layers collapse into a single linear function; non-linear activations let the network learn complex (non-linear) mappings
+@C They reduce the number of parameters to zero
+@D They guarantee 100% accuracy
+@ANS B
+@EXP A composition of linear functions is linear, so a deep network without non-linearity is no more powerful than one perceptron. "Non-linear activation functions allow to learn more complex mappings" (sigmoid, tanh, ReLU; see Week 9).
+@WRONG A | All networks need training data.
+@WRONG C | Activations add no parameters.
+@WRONG D | Nothing guarantees perfect accuracy.
+
+@Q mcq 2
+In the NN workflow on the slide, what do you change after checking performance on the validation set?
+@A The test set
+@B The hyperparameters (e.g. learning rate, number of layers or units, epochs)
+@C The labels of the validation data
+@D Nothing; validation is only for reporting
+@ANS B
+@EXP Workflow: train on training data → predict on validation data → change hyperparameters → repeat. The trained weights are parameters; hyperparameters are the choices made before training. The test set stays untouched until the end.
+@WRONG A | Tuning on the test set would leak information.
+@WRONG C | Never change labels to fit a model.
+@WRONG D | Validation exists to guide tuning.
+
+@Q tf 1
+In supervised training of a neural network, the weights are usually set to the correct values by hand before training starts.
+@ANS False
+@EXP Weights are initialised randomly ("random initially (not trained)") and learned from labelled data by gradient descent and backpropagation. When there is a lot of data, adjusting weights by hand "is no longer feasible".
+
+@Q mcq 2
+What does the lecture's final-year-project advice "start with the question, not the dataset" mean?
+@A Pick any popular dataset, then look for a question it can answer
+@B Decide what you want to answer first, then check whether the dataset actually contains the answer to that question
+@C Never use public datasets
+@D Questions do not matter if accuracy is high
+@ANS B
+@EXP "Does the dataset have the answer to your question?" A model can only learn what the data contains. This links to Week 7's pipeline, which starts with "define problem".
+@WRONG A | That is the opposite of the advice.
+@WRONG C | Public datasets are fine if they fit the question.
+@WRONG D | A high-accuracy model for the wrong question is useless.

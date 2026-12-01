@@ -1,0 +1,207 @@
+@WEEK w11 | Week 11 · Reinforcement learning | "An Introduction to Reinforcement Learning" (Dr Dimitris Dracopoulos, the RL slides in your "untitled folder"), the RL part of Week 7, AIMA Chapter 22. The Week 11 lecture may differ slightly; the test covers up to Week 11.
+@KEY <b>Control learning</b> (docking a robot, optimising factory output, backgammon) involves delayed reward, the chance to explore, possibly partial observability, and possibly several tasks with the same sensors and effectors.
+@KEY <b>RL problem:</b> agent observes state s<sub>t</sub>, takes action a<sub>t</sub>, receives reward r<sub>t</sub>, moves to s<sub>t+1</sub>. Goal: maximise the discounted return r<sub>0</sub> + γr<sub>1</sub> + γ²r<sub>2</sub> + …, with 0 ≤ γ &lt; 1.
+@KEY <b>Markov decision process:</b> finite states S, actions A; Markov assumption: s<sub>t+1</sub> = δ(s<sub>t</sub>, a<sub>t</sub>) and r<sub>t</sub> = r(s<sub>t</sub>, a<sub>t</sub>) depend only on the current state and action. δ and r may be nondeterministic and need not be known to the agent.
+@KEY <b>Learning task:</b> learn a policy π : S → A that maximises expected discounted reward. Training examples are ⟨⟨s, a⟩, r⟩, not ⟨s, a⟩ pairs with the right action. V<sup>π</sup>(s) = Σ γ<sup>i</sup>r<sub>t+i</sub>; π* = argmax<sub>π</sub> V<sup>π</sup>(s).
+@KEY <b>Q function:</b> Q(s, a) = r(s, a) + γV*(δ(s, a)); V*(s) = max<sub>a′</sub> Q(s, a′); π*(s) = argmax<sub>a</sub> Q(s, a). Learning Q lets the agent act optimally without knowing δ. Deterministic Q-learning: Q̂(s, a) ← r + γ max<sub>a′</sub> Q̂(s′, a′). Nondeterministic: Q̂<sub>n</sub> ← (1 − α<sub>n</sub>)Q̂<sub>n−1</sub> + α<sub>n</sub>[r + γ max Q̂<sub>n−1</sub>(s′, a′)] with α<sub>n</sub> = 1/(1 + visits). (The slide prints this formula without γ, a typo.) Week 7 form: Q ← Q + α[r + γ max Q′ − Q].
+@KEY <b>Exploration vs exploitation:</b> ε-greedy: with probability ε pick a random action (which may be the greedy one), otherwise the greedy one. With 2 actions and ε = 0.2, P(greedy) = 0.8 + 0.2 × ½ = 0.9. Value update for greedy moves: V(S<sub>t</sub>) ← V(S<sub>t</sub>) + α[V(S<sub>t+1</sub>) − V(S<sub>t</sub>)].
+@KEY <b>Families:</b> dynamic programming (Bellman equation; needs a complete, accurate model), Monte Carlo (no model; not step-by-step incremental), temporal-difference (no model, fully incremental, e.g. Q-learning, TD(λ)). TD-Gammon: +100 win / −100 lose, 1.5 million self-play games, TD(λ). Ongoing research: replace the Q table with a neural network, partial observability, exploration strategies, continuous states and actions.
+@READ David Silver RL lecture 1 (video) | https://www.youtube.com/watch?v=2pWv7GOvuf0
+@READ Sutton &amp; Barto: Reinforcement Learning (free book) | http://incompleteideas.net/book/the-book-2nd.html
+@READ Q-learning (Wikipedia) | https://en.wikipedia.org/wiki/Q-learning
+@READ Markov decision process (Wikipedia) | https://en.wikipedia.org/wiki/Markov_decision_process
+
+@Q mcq 2
+Which of these is NOT listed in the RL lecture as a characteristic of control-learning problems?
+@A Delayed reward
+@B Opportunity for active exploration
+@C A labelled dataset giving the correct action for every state
+@D The state may be only partially observable
+@ANS C
+@EXP The slide lists delayed reward, active exploration, possibly partially observable state, and possibly several tasks with the same sensors and effectors. RL has no examples of the form ⟨s, correct a⟩; it learns from rewards.
+@WRONG A | Listed.
+@WRONG B | Listed.
+@WRONG D | Listed.
+
+@Q mcq 3
+An agent receives rewards r<sub>0</sub> = 0, r<sub>1</sub> = 0, r<sub>2</sub> = 100 and nothing after. With γ = 0.9, what is the discounted return r<sub>0</sub> + γr<sub>1</sub> + γ²r<sub>2</sub>?
+@A 100
+@B 90
+@C 81
+@D 270
+@ANS C
+@EXP 0 + 0.9 × 0 + 0.81 × 100 = 81. Rewards further in the future count less. This is why V* in the grid example falls 100 → 90 → 81 as states get further from the goal.
+@WRONG A | No discounting.
+@WRONG B | Discounted only once (γ instead of γ²).
+@WRONG D | Not a discounted sum.
+
+@Q tf 1
+The Markov assumption means the next state and reward depend only on the current state and action, not on the earlier history.
+@ANS True
+@EXP s<sub>t+1</sub> = δ(s<sub>t</sub>, a<sub>t</sub>) and r<sub>t</sub> = r(s<sub>t</sub>, a<sub>t</sub>). The functions may be nondeterministic and need not be known to the agent.
+
+@Q mcq 2
+In RL, the discount factor γ must satisfy:
+@A γ &gt; 1
+@B 0 ≤ γ &lt; 1
+@C γ = 0 always
+@D γ &lt; 0
+@ANS B
+@EXP With 0 ≤ γ &lt; 1 the infinite sum converges, and near-term rewards count more. γ = 0 gives a "myopic" agent that only cares about immediate reward; γ close to 1 is far-sighted.
+@WRONG A | The return could diverge.
+@WRONG C | Allowed, but not required.
+@WRONG D | Negative discounting is meaningless.
+
+@Q mcq 3
+What form do RL training examples take, according to the lecture?
+@A ⟨s, a⟩: the correct action for each state
+@B ⟨⟨s, a⟩, r⟩: a state–action pair and the reward that followed
+@C ⟨x, y⟩: features and a class label
+@D Unlabelled states only
+@ANS B
+@EXP "Target function is π : S → A, but we have no training examples of form ⟨s, a⟩; training examples are of form ⟨⟨s, a⟩, r⟩." The agent must work out which actions lead to good rewards, often much later.
+@WRONG A | That would be supervised learning.
+@WRONG C | That is supervised classification.
+@WRONG D | RL always gets reward signals.
+
+@Q mcq 4 fig=rl_v
+Grid world: moving into G gives reward 100; every other move gives 0; γ = 0.9. s2 is next to G and s1 is next to s2. What are V*(s2) and V*(s1)?
+@A 100 and 90
+@B 100 and 100
+@C 90 and 81
+@D 0 and 0
+@ANS A
+@EXP From s2 the best move enters G: 100. From s1 the best path is s1 → s2 → G: 0 + 0.9 × 100 = 90. Likewise s4 (two moves from s2) gets 0.9 × 90 = 81. These are the V* values on the slide (100, 90, 81).
+@WRONG B | Forgets to discount the reward that is one step further away.
+@WRONG C | Discounts once too often.
+@WRONG D | Immediate rewards are 0, but V* counts future rewards.
+
+@Q mcq 4 fig=rl_v
+Same grid (γ = 0.9, V*(s2) = 100). What is Q(s1, right), where moving right from s1 reaches s2 with immediate reward 0?
+@A 0
+@B 90
+@C 100
+@D 81
+@ANS B
+@EXP Q(s, a) = r(s, a) + γV*(δ(s, a)) = 0 + 0.9 × 100 = 90. Since V*(s) = max<sub>a′</sub> Q(s, a′), and moving right is s1's best action, V*(s1) = 90 too.
+@WRONG A | Ignores the future value.
+@WRONG C | Forgets the discount.
+@WRONG D | That is V*(s4).
+
+@Q mcq 3
+Why does the agent learn Q(s, a) instead of only V*(s)?
+@A Q needs less memory
+@B To choose actions with V* the agent must know δ and r (one-step lookahead: π*(s) = argmax<sub>a</sub>[r(s, a) + γV*(δ(s, a))]); with Q it just picks argmax<sub>a</sub> Q(s, a), without knowing δ
+@C Q never needs exploration
+@D V* cannot be defined
+@ANS B
+@EXP "If agent learns Q, it can choose optimal action even without knowing δ!" This is what makes Q-learning model-free.
+@WRONG A | Q stores a value per state–action pair, so it needs more memory.
+@WRONG C | Exploration is still needed to learn Q.
+@WRONG D | V* is well defined; using it to act is what needs a model.
+
+@Q mcq 4
+Deterministic Q-learning update from the slide: the agent moves right from s1 to s2 with reward 0, γ = 0.9, and the current estimates for s2's actions are 63, 81 and 100. What is the new Q̂(s1, a<sub>right</sub>)?
+@A 63
+@B 81
+@C 90
+@D 100
+@ANS C
+@EXP Q̂(s, a) ← r + γ max<sub>a′</sub> Q̂(s′, a′) = 0 + 0.9 × max{63, 81, 100} = 0.9 × 100 = 90. With non-negative rewards, Q̂ estimates only ever increase and stay ≤ the true Q.
+@WRONG A | Uses the minimum.
+@WRONG B | Uses the middle value.
+@WRONG D | Forgets the discount.
+
+@Q mcq 4
+ε-greedy example from the lecture: 3 states, 2 actions from each state, ε = 0.2, and a random exploration move may pick any action, including the greedy one. What is the overall probability of taking the greedy action?
+@A 0.8
+@B 0.9
+@C 0.2
+@D 1.0
+@ANS B
+@EXP With probability 0.8 the agent exploits (greedy). With probability 0.2 it picks uniformly among the 2 actions, so the greedy action again with 0.2 × ½ = 0.1. Total = 0.8 + 0.1 = 0.9.
+@WRONG A | Forgets that exploration can also pick the greedy action.
+@WRONG C | That is ε.
+@WRONG D | Exploration sometimes picks the other action.
+
+@Q mcq 3
+Value update for a greedy move: V(S<sub>t</sub>) ← V(S<sub>t</sub>) + α[V(S<sub>t+1</sub>) − V(S<sub>t</sub>)]. With V(S<sub>t</sub>) = 0.5, V(S<sub>t+1</sub>) = 1.0 and α = 0.1, what is the new V(S<sub>t</sub>)?
+@A 0.55
+@B 0.60
+@C 1.00
+@D 0.45
+@ANS A
+@EXP 0.5 + 0.1 × (1.0 − 0.5) = 0.5 + 0.05 = 0.55. The value moves a fraction α towards the value of the next state (temporal-difference learning). α is a small positive number between 0 and 1.
+@WRONG B | Uses α = 0.2.
+@WRONG C | Copies the next value (α = 1).
+@WRONG D | Moves in the wrong direction.
+
+@Q tf 1
+In ε-greedy action selection, the agent explores with probability ε and exploits (takes the best-known action) the rest of the time.
+@ANS True
+@EXP Exploitation uses what is known; exploration tries actions that might turn out better. Without exploration, Q-learning can get stuck on a sub-optimal policy.
+
+@Q mcq 3
+In the nondeterministic case, Q-learning uses Q̂<sub>n</sub>(s, a) ← (1 − α<sub>n</sub>)Q̂<sub>n−1</sub>(s, a) + α<sub>n</sub>[r + γ max<sub>a′</sub> Q̂<sub>n−1</sub>(s′, a′)] with α<sub>n</sub> = 1/(1 + visits<sub>n</sub>(s, a)). Why is α<sub>n</sub> decreasing?
+@A To stop the agent from exploring
+@B To average over the random outcomes: later updates change the estimate less, so Q̂ still converges to Q despite noisy rewards and transitions
+@C To make the agent forget old experience
+@D Because γ must equal α
+@ANS B
+@EXP With nondeterministic rewards and next states, V and Q are redefined as expected values. A decaying learning rate makes Q̂ a running average, and convergence to Q can still be proved. (The lecture slide omits γ inside the bracket; the general rule includes it.)
+@WRONG A | Exploration is controlled separately (ε).
+@WRONG C | The opposite: old experience is kept as the running average.
+@WRONG D | They are unrelated parameters.
+
+@Q mcq 3
+Which family of RL algorithms requires a complete and accurate model of the environment?
+@A Dynamic programming
+@B Monte Carlo methods
+@C Temporal-difference methods (e.g. Q-learning)
+@D ε-greedy methods
+@ANS A
+@EXP Dynamic programming is based on the Bellman equation and is well developed mathematically, but needs the model. Monte Carlo needs no model but is not suited to step-by-step incremental learning. TD methods need no model and are fully incremental, but are harder to analyse.
+@WRONG B | No model needed.
+@WRONG C | No model needed; fully incremental.
+@WRONG D | An exploration strategy, not a family.
+
+@Q mcq 2
+How was TD-Gammon trained, according to the slides?
+@A Supervised learning from expert games
+@B By playing about 1.5 million games against itself with rewards +100 for a win, −100 for a loss and 0 otherwise, using TD(λ)
+@C By minimax search alone
+@D By k-means clustering of board positions
+@ANS B
+@EXP Self-play reinforcement learning made it about as good as the best human players. Week 4's slide adds that it used depth-2 search with a very good learned evaluation function.
+@WRONG A | It learned from its own games.
+@WRONG C | Search was only depth 2; learning was the key.
+@WRONG D | Not used.
+
+@Q mcq 2
+Which of these is one of the "subtleties and ongoing research" directions in the RL lecture?
+@A Replacing the Q̂ table with a neural network or other generaliser
+@B Removing rewards entirely
+@C Using only fully observable, discrete toy problems
+@D Banning exploration
+@ANS A
+@EXP Others listed: handle partially observable states, design optimal exploration strategies, extend to continuous actions and states, learn δ̂, and the relationship to dynamic programming. Using a neural network for Q is deep Q-learning, the idea behind DeepMind's Atari agents (Week 1).
+@WRONG B | Rewards define the RL problem.
+@WRONG C | The research aims to go beyond these.
+@WRONG D | Exploration is essential.
+
+@Q tf 1
+Q-learning is model-free: it can learn an optimal policy without knowing the transition function δ or the reward function r in advance.
+@ANS True
+@EXP It learns Q̂ from experienced ⟨s, a, r, s′⟩ transitions and acts by argmax<sub>a</sub> Q̂(s, a). TD methods "require no model".
+
+@Q mcq 2
+Which example from Week 7 is NOT a natural fit for reinforcement learning?
+@A Game-playing agents (AlphaGo)
+@B Robot navigation
+@C Traffic-light control
+@D Classifying Iris species from four measurements
+@ANS D
+@EXP Week 7's comparison table says RL with Iris is "not a natural fit, no actions": it is a supervised classification problem with labels. RL suits sequential decision problems with actions and delayed rewards.
+@WRONG A | The lecture's own RL example.
+@WRONG B | Listed as an RL application.
+@WRONG C | Listed as an RL application.

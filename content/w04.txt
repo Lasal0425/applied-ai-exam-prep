@@ -1,0 +1,416 @@
+@WEEK w4 | Week 4 · Adversarial games | Lecture "Adversarial Games" (Dr Artie Basukoski), Tutorial Weeks 5–6 (games part), AIMA Chapter 5 (Chapter 6 in older editions)
+@KEY <b>Game types:</b> deterministic vs chance; perfect vs imperfect information. Chess, checkers, Go, Othello = deterministic + perfect. Backgammon, Monopoly = chance + perfect. Battleships, blind tic-tac-toe = deterministic + imperfect. Bridge, poker, Scrabble = chance + imperfect.
+@KEY <b>2-player zero-sum games</b> (MAX and MIN): deterministic, turn-taking, perfect information; what is good for one is bad for the other. Formal parts: S<sub>0</sub>, PLAYER(s), ACTIONS(s), RESULT(s,a) (transition model), TERMINAL-TEST(s), UTILITY(s,p) (objective/payoff function). Against an unpredictable opponent the solution is a <b>strategy</b>, not a fixed sequence.
+@KEY <b>Minimax:</b> the value of a MAX node is the max of its children; the value of a MIN node is the min. The root value is the best payoff achievable against best play ("the max of the mins"). Complete if the tree is finite; optimal against an optimal opponent; time O(b<sup>m</sup>), space O(bm). Chess: b ≈ 35, m ≈ 100, so exact solution is infeasible.
+@KEY <b>Alpha–beta pruning:</b> α = best value for MAX found so far on the path to the root; β = best value for MIN. Prune when α ≥ β. Pruning never changes the root's minimax value. Move ordering matters: with perfect ordering, time O(b<sup>m/2</sup>), which doubles the solvable depth. A simple form of metareasoning.
+@KEY <b>How to prune quickly:</b> at a MIN child of a MAX root, once one leaf is ≤ the best value MAX already has (α), skip the rest of that MIN node's children. At a MAX child of a MIN node, once one value is ≥ β, skip the rest.
+@KEY <b>Resource limits:</b> use Cutoff-Test (e.g. a depth limit) instead of Terminal-Test and Eval instead of Utility. Eval is usually a weighted linear sum, Eval(s) = w<sub>1</sub>f<sub>1</sub>(s) + … + w<sub>n</sub>f<sub>n</sub>(s), e.g. w<sub>1</sub> = 9 with f<sub>1</sub> = (white queens) − (black queens). 100 s × 10<sup>4</sup> nodes/s = 10<sup>6</sup> nodes ≈ 35<sup>8/2</sup>, so α–β reaches depth 8.
+@KEY <b>Chance:</b> expectiminimax adds chance nodes whose value is the probability-weighted average of their children. With chance nodes, Eval must be a positive linear transformation of the expected payoff; keeping only the order is not enough. <b>Imperfect information:</b> compute minimax for each possible deal, choose the action with the highest expected value (bridge programs sample about 100 deals consistent with the bidding).
+@KEY <b>In practice:</b> Chinook (checkers, 1994, endgame database of 443,748,401,247 positions for ≤ 8 pieces); Deep Blue beat Kasparov in 1997 (200 million positions/s, some lines extended to 40 ply); Go has b &gt; 300; TD-Gammon (depth-2 search + very good Eval); Libratus and Pluribus (poker); AlphaStar beat StarCraft II experts 10–1 (2019).
+@READ Sebastian Lague: minimax and alpha-beta (video) | https://www.youtube.com/watch?v=l-hh51ncgDI
+@READ MIT 6.034: games, minimax, alpha-beta (video) | https://www.youtube.com/watch?v=STjW3eH0Cik
+@READ Alpha-beta practice trees (interactive) | https://pascscha.ch/info2/abTreePractice/
+@READ Expectiminimax (Wikipedia) | https://en.wikipedia.org/wiki/Expectiminimax
+
+@Q tf 1
+The effectiveness of alpha–beta pruning does not depend on the order in which moves are examined.
+@ANS False
+@EXP "Good move ordering improves effectiveness of pruning." If the best moves are examined first, α and β tighten quickly and much more is cut. With perfect ordering, time drops from O(b<sup>m</sup>) to O(b<sup>m/2</sup>); with the worst ordering, nothing is pruned. The root value is the same either way.
+
+@Q tf 1
+Alpha–beta pruning can change the minimax value computed for the root.
+@ANS False
+@EXP "Pruning has no effect on the minimax value computed for the root." The pruned branches could not affect the result: "branches that were pruned would have wasted time without being relevant to the search".
+
+@Q mcq 2
+In which cell of the game-type table do backgammon and Monopoly belong?
+@A Deterministic, perfect information
+@B Chance, perfect information
+@C Deterministic, imperfect information
+@D Chance, imperfect information
+@ANS B
+@EXP Dice add chance, but both players can see the whole board, so information is perfect. Table: deterministic + perfect = chess, checkers, Go, Othello; chance + perfect = backgammon, Monopoly; deterministic + imperfect = battleships, blind tic-tac-toe; chance + imperfect = bridge, poker, Scrabble.
+@WRONG A | Dice rolls are chance events.
+@WRONG C | Nothing is hidden in backgammon.
+@WRONG D | That cell holds card games with hidden hands, e.g. bridge and poker.
+
+@Q mcq 2
+Where does battleships sit in the game-type table?
+@A Deterministic, perfect information
+@B Chance, perfect information
+@C Deterministic, imperfect information
+@D Chance, imperfect information
+@ANS C
+@EXP No dice or shuffling (deterministic), but you cannot see your opponent's ships (imperfect information). Blind tic-tac-toe is in the same cell.
+@WRONG A | The opponent's ships are hidden.
+@WRONG B | There are no chance events.
+@WRONG D | No chance events, although information is imperfect.
+
+@Q mcq 2
+What does "zero-sum" mean for a two-player game?
+@A Both players always score zero
+@B What is good for one player is equally bad for the other; the total payoff is constant
+@C The game always ends in a draw
+@D Players cooperate to maximise the total payoff
+@ANS B
+@EXP "Zero-sum games means what is good for one player is bad for the other." This is why one number can represent the game: MAX tries to maximise it and MIN to minimise it.
+@WRONG A | Payoffs can be +1/−1, etc.; they sum to a constant.
+@WRONG C | Wins and losses are possible.
+@WRONG D | That describes cooperative games.
+
+@Q mcq 2
+In the formal definition of a game, which function gives the final numeric value of a game that ends in terminal state s for player p?
+@A RESULT(s, a)
+@B ACTIONS(s)
+@C TERMINAL-TEST(s)
+@D UTILITY(s, p)
+@ANS D
+@EXP UTILITY(s,p), also called the objective or payoff function, gives the final numeric value (e.g. +1 win, 0 draw, −1 loss in chess). TERMINAL-TEST says whether the game is over; RESULT is the transition model; ACTIONS returns the legal moves; PLAYER(s) says whose move it is.
+@WRONG A | RESULT is the transition model: the state after a move.
+@WRONG B | ACTIONS returns the legal moves.
+@WRONG C | TERMINAL-TEST only says true or false (game over or not).
+
+@Q mcq 3 fig=g_quiz1
+Lecture quiz 1: what is the minimax value at the root of this game tree?
+@A 4
+@B 8
+@C 10
+@D 50
+@ANS B
+@EXP The left MIN node takes min(10, 8) = 8; the right MIN node takes min(4, 50) = 4. The MAX root takes max(8, 4) = 8, so MAX plays a. "Minimax of root = the max of the mins."
+@WRONG A | 4 is the right MIN node's value, the worse choice for MAX.
+@WRONG C | 10 is a leaf MIN would never allow (it picks 8).
+@WRONG D | MIN would never let the game reach 50; it picks 4 there.
+
+@Q mcq 4 fig=g_quiz2
+Lecture quiz 2: what is the minimax value at the root?
+@A 2
+@B 10
+@C 20
+@D 100
+@ANS B
+@EXP Bottom MAX nodes: max(10, 6) = 10, max(100, 8) = 100, max(1, 2) = 2, max(20, 4) = 20. MIN nodes: min(10, 100) = 10 and min(2, 20) = 2. Root MAX: max(10, 2) = 10.
+@WRONG A | 2 is the right MIN node's value.
+@WRONG C | 20 is a MAX node in the right subtree; MIN there chooses 2.
+@WRONG D | 100 would need MIN to choose e, but MIN prefers 10.
+
+@Q mcq 4 fig=g_new1 keep
+In the following game tree generated using the minimax algorithm, what will be the value in the root node?
+@A 12
+@B 100
+@C 20
+@D 8
+@ANS A
+@EXP Work bottom-up. MAX nodes: max(12, 5) = 12, max(3, 20) = 20, max(8, 100) = 100, max(2, 9) = 9. MIN nodes: min(12, 20) = 12, min(100, 9) = 9. Root MAX: max(12, 9) = 12. This is the style of tree question asked in the test: work bottom-up, level by level.
+@WRONG B | 100 is a MAX-node value, but the MIN node above it chooses 9.
+@WRONG C | 20 is a MAX-node value, but its MIN parent chooses 12.
+@WRONG D | 8 is a leaf that its MAX parent rejects in favour of 100.
+
+@Q mcq 5 fig=g_quiz2
+Using alpha–beta pruning on the lecture quiz 2 tree (left to right), which branches are pruned?
+@A g only
+@B g and l (so leaves m and n are never examined)
+@C d and k
+@D No branches are pruned
+@ANS B
+@EXP Left MIN node: b gives 10, so β = 10. Under e, f = 100 ≥ β, so MIN will never choose e and g is pruned. The left MIN value is 10, so α = 10 at the root. Right MIN node: i gives max(1, 2) = 2 ≤ α = 10, so MAX will never choose h and l (with m and n) is pruned. Root = 10, unchanged.
+@WRONG A | l is pruned too, because the right MIN node is already worth at most 2.
+@WRONG C | d and k must be examined to fix their MAX parents' values (10 and 2).
+@WRONG D | Both cut-off conditions occur.
+
+@Q mcq 6 fig=g_aima
+Which branches will alpha–beta prune in this tree (explored left to right)?
+@A A12, A13
+@B A22, A23
+@C A32, A33
+@D A22, A23, A32, A33
+@ANS B
+@EXP A1: min(3, 12, 8) = 3, so α = 3. A2: the first leaf A21 = 2 ≤ α, so MIN can force at most 2 there and MAX will never choose A2; prune A22 and A23. A3: leaves 14, 5, 2 must all be examined, because 14 and 5 are both &gt; 3 and only the last leaf brings the value down to 2. Root = 3. This is the textbook example (AIMA, Chapter 5).
+@WRONG A | The first subtree is always fully examined; it sets α.
+@WRONG C | A31 = 14 and A32 = 5 are greater than α = 3, so no cut-off happens before A33.
+@WRONG D | A3 is not pruned: A31 = 14 and A32 = 5 are both above α = 3.
+
+@Q mcq 6 fig=g_new2
+What is the root value, and which branches are pruned by alpha–beta (left to right)?
+@A Root 6; A32 and A33 pruned
+@B Root 2; nothing pruned
+@C Root 6; A22 and A23 pruned
+@D Root 1; A32 and A33 pruned
+@ANS A
+@EXP A1: min(5, 9, 2) = 2, α = 2. A2: 7 &gt; 2, 6 &gt; 2, 8 &gt; 2, so no cut-off; min = 6, α = 6. A3: A31 = 4 ≤ α = 6, so prune A32 and A33. Root = max(2, 6, ≤4) = 6.
+@WRONG B | Root is 6 (A2 is better for MAX than A1).
+@WRONG C | In A2 no leaf is ≤ α (= 2), so nothing there is pruned.
+@WRONG D | The root takes the max of the MIN values, 6, not the smallest leaf.
+
+@Q mcq 5 fig=g_new3
+What is the root value, and which branch is pruned by alpha–beta?
+@A Root 4; A32 is pruned
+@B Root 2; A22 is pruned
+@C Root 7; nothing pruned
+@D Root 4; A22 and A32 are pruned
+@ANS A
+@EXP A1 = min(2, 7) = 2, α = 2. A2: 9, then 4, so min = 4 (no leaf ≤ 2 before the last), α = 4. A3: A31 = 1 ≤ 4, so prune A32. Root = 4.
+@WRONG B | A2 gives 4 &gt; 2, so the root is 4, and A22 must be examined to find that 4.
+@WRONG C | 7 is a leaf the MIN node in A1 rejects.
+@WRONG D | A22 is needed (A21 = 9 is not ≤ α).
+
+@Q mcq 7 fig=g_new4
+For this three-level tree (MAX → MIN → MAX → leaves), what is the root value and which branches does alpha–beta prune?
+@A Root 10; A122 and A22 are pruned
+@B Root 12; nothing is pruned
+@C Root 8; A122 is pruned
+@D Root 10; A32 is pruned
+@ANS A
+@EXP Left MIN: A11 = max(4, 8) = 8, so β = 8. Under A12, A121 = 9 ≥ β, so MIN will never choose A12: prune A122. Left MIN = 8, α = 8. Middle MIN: A21 = max(2, 6) = 6 ≤ α = 8, so prune A22 (leaves 5 and 1). Right MIN: A31 = max(7, 10) = 10, β = 10; A32: 0 then 12, so A32 = 12 and MIN = 10. Root = max(8, ≤6, 10) = 10.
+@WRONG B | 12 is a MAX-node value that MIN rejects.
+@WRONG C | The right subtree gives 10 &gt; 8.
+@WRONG D | A32 must be examined: its first leaf (0) is below β = 10, so there is no cut-off until both leaves are seen, and then none remain.
+
+@Q mcq 4
+Tree 1 has MIN children with leaves (8, 9, 10), (3, 12, 11), (2, 15, 14). Tree 2 has the same subtrees in the reverse order: (2, 15, 14), (3, 12, 11), (8, 9, 10). Both have root value 8. How many leaves does alpha–beta examine in each, left to right?
+@A Tree 1: 5 leaves; Tree 2: 9 leaves
+@B Tree 1: 9 leaves; Tree 2: 5 leaves
+@C Both 9 leaves
+@D Both 5 leaves
+@ANS A
+@EXP Tree 1 has the best move first: α = 8 after the first subtree, and the first leaf of each later subtree (3, then 2) is ≤ 8, so 3 + 1 + 1 = 5 leaves. In Tree 2, α rises slowly (2, then 3) and no first leaf is ≤ α, so all 9 leaves are examined. Same value, very different work: this is why move ordering matters.
+@WRONG B | Reversed: good ordering (best first) prunes more.
+@WRONG C | Tree 1 prunes four leaves.
+@WRONG D | Tree 2 prunes nothing.
+
+@Q mcq 3
+What are the time and space complexity of minimax (depth-first exploration of the whole game tree)?
+@A Time O(bm), space O(b<sup>m</sup>)
+@B Time O(b<sup>m</sup>), space O(bm)
+@C Time O(b<sup>m/2</sup>), space O(b<sup>m</sup>)
+@D Time O(m), space O(1)
+@ANS B
+@EXP Minimax explores the whole tree depth-first: time O(b<sup>m</sup>), space O(bm), like DFS. For chess b ≈ 35, m ≈ 100, so "exact solution completely infeasible".
+@WRONG A | Swapped.
+@WRONG C | O(b<sup>m/2</sup>) is alpha–beta with perfect ordering, and the space is wrong.
+@WRONG D | Far too small; the tree is exponential.
+
+@Q mcq 3
+With perfect move ordering, alpha–beta has time complexity O(b<sup>m/2</sup>). What does this mean in practice?
+@A It searches twice as many nodes as minimax
+@B It can search roughly twice as deep as minimax in the same time
+@C It always finds a better move than minimax
+@D It reduces the branching factor to 2
+@ANS B
+@EXP b<sup>m/2</sup> = (√b)<sup>m</sup>, so the effective branching factor drops from b to √b (35 → about 6 for chess). With the same number of nodes you reach about twice the depth: "doubles solvable depth".
+@WRONG A | It searches far fewer nodes.
+@WRONG C | It finds the same move (same root value), just faster.
+@WRONG D | The effective branching factor becomes √b, not 2.
+
+@Q tf 1
+In alpha–beta pruning, α is the best value found so far for MAX along the path to the root, and β is the best value found so far for MIN.
+@ANS True
+@EXP The slide definition. α only rises (a lower bound MAX can already guarantee); β only falls (an upper bound MIN can guarantee). A branch is pruned when α ≥ β, because the opponent would never let play reach it.
+
+@Q mcq 2
+Minimax is optimal against an optimal opponent. What happens if MIN plays sub-optimally?
+@A MAX may do worse than the minimax value
+@B MAX does at least as well as the minimax value, though another strategy might exploit MIN's mistakes better
+@C Minimax stops working and returns an error
+@D MAX is guaranteed to win
+@ANS B
+@EXP The minimax value is a guarantee: MAX's payoff will not fall below it, whatever MIN does. If MIN makes mistakes MAX can only do as well or better. A strategy that predicts MIN's weaknesses might do even better (the slide's "Otherwise??").
+@WRONG A | Minimax is a worst-case guarantee; a weaker opponent cannot push MAX below it.
+@WRONG C | Nothing breaks.
+@WRONG D | If the minimax value is a loss, MAX can still lose.
+
+@Q mcq 3
+Programs that cannot search to the end of the game make two changes to minimax. Which?
+@A Replace Terminal-Test with Cutoff-Test (e.g. a depth limit) and Utility with an evaluation function Eval
+@B Replace MAX with MIN and remove the terminal test
+@C Use breadth-first search and remove the utility
+@D Randomise moves and skip the opponent's turns
+@ANS A
+@EXP Standard approach under resource limits: stop at a cutoff (depth limit, ideally only in quiet positions) and estimate the desirability of the position with Eval instead of the true Utility.
+@WRONG B | The players' roles stay the same.
+@WRONG C | Game search stays depth-first; BFS would need too much memory.
+@WRONG D | Random play is not optimal.
+
+@Q mcq 3
+A chess evaluation function includes the term w<sub>1</sub>f<sub>1</sub>(s) with w<sub>1</sub> = 9 and f<sub>1</sub>(s) = (number of white queens) − (number of black queens). White has 1 queen and Black has none. What does this term contribute to Eval(s)?
+@A 0
+@B 1
+@C 9
+@D −9
+@ANS C
+@EXP f<sub>1</sub> = 1 − 0 = 1, so w<sub>1</sub>f<sub>1</sub> = 9 × 1 = 9. Eval(s) = w<sub>1</sub>f<sub>1</sub>(s) + … + w<sub>n</sub>f<sub>n</sub>(s) is a weighted linear sum of features; 9 is the usual material value of a queen.
+@WRONG A | The queen difference is 1, not 0.
+@WRONG B | That is f<sub>1</sub> without its weight.
+@WRONG D | The sign would be negative only if Black had the extra queen.
+
+@Q mcq 3
+The lecture's example: 100 seconds per move at 10<sup>4</sup> nodes per second gives 10<sup>6</sup> nodes per move. How deep can alpha–beta search in chess with that budget?
+@A Depth 2
+@B Depth 4
+@C Depth 8
+@D Depth 35
+@ANS C
+@EXP 10<sup>6</sup> ≈ 35<sup>8/2</sup> = 35<sup>4</sup> (about 1.5 million). With good ordering α–β examines about b<sup>m/2</sup> nodes, so m = 8 ply: "α–β reaches depth 8 ⇒ pretty good chess program". Plain minimax would reach only about depth 4 (35<sup>4</sup> ≈ 10<sup>6</sup>).
+@WRONG A | Far too shallow for 10<sup>6</sup> nodes.
+@WRONG B | That is roughly what plain minimax reaches.
+@WRONG D | 35 is the branching factor, not a depth.
+
+@Q mcq 5 fig=g_expecti
+Expectiminimax: the circles are chance nodes with the probabilities shown. What is the value of the root, and which move does MAX choose?
+@A 3.0, move a1
+@B 2.6, move a2
+@C 4.0, move a1
+@D 5.0, move a2
+@ANS A
+@EXP MIN nodes: min(2, 6) = 2, min(8, 4) = 4, min(3, 5) = 3, min(1, 9) = 1. Chance nodes average their children by probability: a1 = 0.5·2 + 0.5·4 = 3.0; a2 = 0.8·3 + 0.2·1 = 2.6. MAX picks the higher, a1, with value 3.0. "Expectiminimax gives perfect play… if state is a chance node then return the average of ExpectiMinimax-Value of successors."
+@WRONG B | 2.6 is the value of a2, which is lower.
+@WRONG C | 4 is just one MIN node's value, not the expected value.
+@WRONG D | Not obtainable by taking min, average, then max.
+
+@Q mcq 5 fig=g_scale
+Chance nodes: a1 gives 2 with probability 0.9 and 3 with probability 0.1; a2 gives 1 with probability 0.9 and 4 with probability 0.1. MAX picks a1 (2.1 vs 1.3). The leaf values are then changed by an order-preserving map 1→1, 2→20, 3→30, 4→400. What happens?
+@A Nothing changes: MAX still picks a1, because the order of the values is the same
+@B MAX now picks a2 (a1 = 21, a2 = 40.9), so in games of chance the scale of Eval matters, not just the order
+@C Both moves become equal
+@D Expectiminimax can no longer be applied
+@ANS B
+@EXP New expected values: a1 = 0.9·20 + 0.1·30 = 21; a2 = 0.9·1 + 0.1·400 = 40.9, so the best move flips. In deterministic games any order-preserving change of Eval leaves the minimax choice the same. With chance nodes, Eval must be a positive linear transformation of the expected payoff (AIMA).
+@WRONG A | True for deterministic minimax, false once averages are involved.
+@WRONG C | 21 ≠ 40.9.
+@WRONG D | It still applies; it just gives a different answer.
+
+@Q tf 1
+In games with chance nodes, as in deterministic games, only the ordering of the evaluation-function values matters.
+@ANS False
+@EXP Averaging at chance nodes makes the size of the values matter. Rescaling can change which move has the highest expected value (previous question). Eval should be proportional to the expected payoff (a positive linear transformation).
+
+@Q mcq 3
+How does the lecture suggest handling games of imperfect information such as bridge?
+@A Ignore the hidden cards and play as if everything were visible
+@B Compute the minimax value of each action for each possible deal, then choose the action with the highest expected value over the deals (bridge programs sample about 100 deals consistent with the bidding)
+@C Always play the lowest card
+@D Use breadth-first search over all cards
+@ANS B
+@EXP The hidden initial deal is treated like one big dice roll at the start. Probabilities for the deals are estimated, each deal is solved, and the results are averaged. The lecture's point is that each game needs its own carefully considered heuristics and techniques.
+@WRONG A | Pretending to see hidden cards leads to wrong decisions; the point is to reason over the possible deals.
+@WRONG C | Not a strategy from the lecture.
+@WRONG D | Not what bridge programs do.
+
+@Q mcq 2
+Which statement about Deep Blue is correct?
+@A It was a Go program that beat Lee Sedol in 2016
+@B It defeated world chess champion Garry Kasparov in a six-game match in 1997, searching about 200 million positions per second
+@C It solved checkers with an endgame database
+@D It learned to play by self-play reinforcement learning only
+@ANS B
+@EXP Deep Blue: 1997, six-game match against Kasparov, 200 million positions/s, a very sophisticated evaluation function, and undisclosed methods for extending some lines of search up to 40 ply.
+@WRONG A | That is AlphaGo.
+@WRONG C | That is Chinook (checkers, 1994).
+@WRONG D | That is AlphaZero; Deep Blue used hand-built evaluation and massive search.
+@LINK Deep Blue (Wikipedia) | https://en.wikipedia.org/wiki/Deep_Blue_(chess_computer)
+
+@Q mcq 2
+How did Chinook end Marion Tinsley's 40-year reign as checkers champion (1994)?
+@A With an endgame database defining perfect play for all positions with 8 or fewer pieces (443,748,401,247 positions)
+@B By using a deep convolutional neural network
+@C By using Monte Carlo sampling of card deals
+@D By using expectiminimax with dice
+@ANS A
+@EXP The lecture slide gives exactly this. Checkers is deterministic with perfect information, so search plus a perfect endgame database was enough.
+@WRONG B | Chinook predates modern deep learning.
+@WRONG C | Checkers has no cards.
+@WRONG D | Checkers has no dice.
+
+@Q mcq 2
+Why were Go programs weak before deep learning?
+@A Go is a game of chance
+@B Go has a huge branching factor (b &gt; 300), so programs relied on pattern knowledge bases to suggest plausible moves
+@C Go has imperfect information
+@D Go is not zero-sum
+@ANS B
+@EXP Slide: "In Go, b &gt; 300, so most programs used pattern knowledge bases to suggest plausible moves before deep learning changed the game." Human champions refused to play computers before 2017 "because they were too bad".
+@WRONG A | Go is deterministic.
+@WRONG C | Both players see the whole board.
+@WRONG D | Go is a two-player zero-sum game.
+
+@Q mcq 2
+According to the slides, which program defeated expert StarCraft II players 10–1 in 2019 using deep learning and reinforcement learning?
+@A TD-Gammon
+@B Libratus
+@C AlphaStar
+@D Quackle
+@ANS C
+@EXP AlphaStar (Vinyals and the DeepMind team, 2019). Others on the slide: Quackle beat a former Scrabble world champion; Libratus beat four top no-limit Texas hold 'em players over 20 days; Pluribus beat 5 players at once; TD-Gammon used depth-2 search with a very good Eval to reach world-champion level in backgammon.
+@WRONG A | Backgammon.
+@WRONG B | Poker.
+@WRONG D | Scrabble.
+
+@Q mcq 6 fig=g_nonzero
+Tutorial Weeks 5–6, question 3. Each leaf is a pair (x, y). Player 1 (root) maximises U<sub>1</sub>(x, y) = x. Player 2 (middle nodes) maximises U<sub>2</sub>(x, y) = x − y, and both players know this. Which pair reaches the root?
+@A (1, 8)
+@B (6, 2)
+@C (7, 5)
+@D (5, 3)
+@ANS B
+@EXP Player 2 chooses using x − y. Left: (1,8) → −7, (6,2) → 4, so (6,2). Middle: (7,5) → 2, (3,0) → 3, so (3,0). Right: (5,3) → 2, (1,10) → −9, so (5,3). Player 1 maximises x among (6,2), (3,0), (5,3), so (6,2) and the root value is 6 for Player 1.
+@WRONG A | Player 2 prefers (6,2) there, because 4 &gt; −7.
+@WRONG C | In the middle Player 2 prefers (3,0), because 3 &gt; 2, so (7,5) is never reached.
+@WRONG D | Player 1 prefers x = 6 over x = 5.
+
+@Q tf 1 fig=g_nonzero
+In the non-zero-sum game above, standard alpha–beta pruning can safely be applied, exactly as in a zero-sum game.
+@ANS False
+@EXP Alpha–beta relies on MIN minimising the same value MAX maximises (zero-sum). Here Player 2 maximises x − y, not −x. A bound on Player 1's utility tells you nothing certain about what Player 2 will choose, so a cut-off can throw away the move that actually gets played. This is tutorial question 3b.
+
+@Q mcq 3 fig=g_minroot
+In this tree MIN moves first (MIN at the root, MAX below it). What is the root value?
+@A 2
+@B 3
+@C 5
+@D 9
+@ANS C
+@EXP MAX nodes: max(3, 5) = 5 and max(2, 9) = 9. MIN root: min(5, 9) = 5. Read the triangles: pointing up = MAX, pointing down = MIN. Do not assume MAX is always at the top.
+@WRONG A | 2 is a leaf rejected by its MAX parent.
+@WRONG B | 3 is a leaf rejected by its MAX parent.
+@WRONG D | MIN prefers 5 over 9.
+
+@Q mcq 3
+How do games differ from ordinary search problems, according to the slides?
+@A There is no opponent, so a fixed sequence of actions is enough
+@B The opponent is unpredictable, so the solution is a strategy giving a move for every possible reply; time limits mean we usually must approximate
+@C Games always have small state spaces, so exhaustive search is easy
+@D Games cannot be represented as trees
+@ANS B
+@EXP "Unpredictable opponent ⇒ solution is a strategy specifying a move for every possible opponent reply. Time limits ⇒ unlikely to find goal, must approximate."
+@WRONG A | The opponent is exactly what makes games different.
+@WRONG C | Chess has about 35<sup>100</sup> nodes.
+@WRONG D | Game trees are the standard representation.
+
+@Q mcq 2
+Who is credited, on the lecture's history slide, with introducing pruning to allow deeper search (1956)?
+@A Zermelo
+@B Turing
+@C McCarthy
+@D Samuel
+@ANS C
+@EXP History slide: Babbage (1846) considered lines of play; Zermelo (1912) and von Neumann (1944) gave algorithms for perfect play; Shannon (1950); Turing wrote the first chess program (1951); Samuel used machine learning to improve evaluation accuracy (1952–57); McCarthy introduced pruning for deeper search (1956).
+@WRONG A | Zermelo: perfect play (1912).
+@WRONG B | Turing: first chess program (1951).
+@WRONG D | Samuel: learning to improve evaluation (1952–57).
+
+@Q tf 1
+The minimax value of a node is the best payoff achievable against best play.
+@ANS True
+@EXP Slide: "Idea: choose move to position with highest minimax value = best achievable payoff against best play." It assumes the opponent also plays optimally (a worst-case view).
+
+@Q mcq 3
+The lecture's summary says "optimal decisions depend on the information state, not the real state". What does this mean?
+@A An agent should act on what it knows (its beliefs), because it cannot act on facts it cannot observe
+@B The real state is always fully observable in games
+@C Information never matters in games
+@D Agents should guess the real state randomly
+@ANS A
+@EXP In imperfect-information games you must decide using what you know (your cards, the bidding), not the true hidden deal. The other summary points: perfection is unattainable so we must approximate; think about what to think about (pruning, metareasoning); uncertainty constrains the values assigned to states.
+@WRONG B | Card games are the counter-example.
+@WRONG C | Information is central.
+@WRONG D | Rational agents reason with probabilities over states, not random guesses.

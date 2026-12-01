@@ -1,0 +1,398 @@
+@WEEK mock | Full mock paper · 40 questions · 100 marks · 90 minutes | Mixed questions from every week, new and not repeated from the weekly sets
+@INTRO Sit this like the real test: 90 minutes, no notes, answer every question before opening any explanation. The mock page has a 90-minute timer and marks the paper when you submit. A score of 30 or more passes the component; aim for 70+.
+
+@Q tf 1 t=w1
+In the Lecture 1 timeline, the 1990–2012 period is marked by statistical approaches: a resurgence of probability and a focus on uncertainty.
+@ANS True
+@EXP 1990–2012: "Statistical approaches + subfield expertise. Resurgence of probability, focus on uncertainty. General increase in technical depth. Agents and learning systems." It followed the knowledge-based era and the AI Winter.
+
+@Q tf 1 t=w2
+Breadth-first search is optimal when every step has the same cost.
+@ANS True
+@EXP It finds the shallowest goal first, which is the cheapest when all steps cost the same ("Optimal: Yes (if cost = 1 per step)").
+
+@Q tf 1 t=w2
+Greedy best-first search always finds the optimal path if the heuristic is admissible.
+@ANS False
+@EXP Greedy ignores g(n), so even an admissible h does not make it optimal. Arad → Bucharest: greedy returns 450 while the optimum is 418. Admissibility guarantees optimality for A*.
+
+@Q tf 1 t=w3
+An environment in which the next state is completely determined by the current state and the agent's action is called stochastic.
+@ANS False
+@EXP That is the definition of deterministic (chess). Stochastic means the next state is not entirely predictable (the stock market).
+
+@Q tf 1 t=w4
+Expectiminimax computes the value of a chance node as the probability-weighted average of its children's values.
+@ANS True
+@EXP MAX nodes take the max, MIN nodes the min, and chance nodes the expected (average) value.
+
+@Q tf 1 t=w5
+A propositional sentence that is true in at least one model is valid.
+@ANS False
+@EXP True in at least one model = satisfiable. Valid = true in every model.
+
+@Q tf 1 t=w7
+K-means clustering is a supervised learning algorithm.
+@ANS False
+@EXP K-means uses no labels; it finds groups from distances alone, so it is unsupervised.
+
+@Q tf 1 t=w8
+A single perceptron can only learn problems that are linearly separable.
+@ANS True
+@EXP Its decision boundary is a single line, plane or hyperplane, so XOR, circles and spirals are beyond it.
+
+@Q tf 1 t=w9
+A 3 × 3 convolution with stride 1 and no padding applied to a 7 × 7 image gives a 5 × 5 feature map.
+@ANS True
+@EXP (W − F + 2P)/S + 1 = (7 − 3 + 0)/1 + 1 = 5.
+
+@Q tf 1 t=w10
+According to the lecture's table of generative model families, transformers (2017) came before GANs (2014) and VAEs (2013).
+@ANS False
+@EXP The order is VAE (2013), GAN (2014), Transformer (2017), Diffusion (2020). "Generative AI is not that new…"
+
+@Q tf 1 t=w11
+With discount factor γ = 0, a reinforcement-learning agent only cares about its immediate reward.
+@ANS True
+@EXP The return is r<sub>0</sub> + γr<sub>1</sub> + γ²r<sub>2</sub> + …; with γ = 0 every future term vanishes, leaving only r<sub>0</sub> (a "myopic" agent). Values of γ close to 1 make the agent far-sighted.
+
+@Q tf 1 t=w3
+PEAS stands for Performance measure, Environment, Actuators, Sensors.
+@ANS True
+@EXP PEAS is used to specify a task environment before designing a rational agent (e.g. the automated taxi).
+
+@Q mcq 2 t=w1
+A checkers program improves by playing games against itself. Using Mitchell's definition, which is the performance measure P?
+@A Playing checkers
+@B The percentage of games it wins against opponents
+@C The practice games it plays against itself
+@D The rules of checkers
+@ANS B
+@EXP T = playing checkers; E = playing practice games against itself; P = percentage of games won. Samuel's checkers program (1950s) is on the Lecture 1 timeline.
+@WRONG A | That is T.
+@WRONG C | That is E.
+@WRONG D | The rules define the task, not a measure.
+
+@Q mcq 3 fig=romania t=w2
+A* search starts at Dobreta. After Dobreta is expanded, which node is expanded next and with what f?
+@A Craiova, f = 280
+@B Mehadia, f = 316
+@C Craiova, f = 160
+@D Pitesti, f = 356
+@ANS A
+@EXP Successors of Dobreta: Craiova g = 120, h = 160, f = 280; Mehadia g = 75, h = 241, f = 316. The lowest f is Craiova. (A* then reaches Pitesti, f = 258 + 98 = 356, and Bucharest at cost 359.)
+@WRONG B | 316 &gt; 280.
+@WRONG C | 160 is h alone (greedy's value).
+@WRONG D | Pitesti is generated only after Craiova is expanded.
+
+@Q mcq 5 fig=romania t=w2
+A* runs from Lugoj to Bucharest. What is the cost of the path it returns?
+@A 504
+@B 615
+@C 647
+@D 244
+@ANS A
+@EXP Lugoj → Mehadia (70) → Dobreta (145) → Craiova (265) → Pitesti (403) → Bucharest (504). Going back through Timisoara and Arad costs 111 + 118 + 140 + 80 + 97 + 101 = 647.
+@WRONG B | 615 is greedy's cost from Timisoara.
+@WRONG C | The longer route through Timisoara and Arad.
+@WRONG D | h(Lugoj), an estimate.
+
+@Q mcq 3 fig=tree_small t=w2
+The goal is F. Children are generated left to right and a node is goal-tested when it is selected. How many nodes do BFS and DFS each select, including F?
+@A BFS 7, DFS 6
+@B BFS 6, DFS 7
+@C BFS 6, DFS 6
+@D BFS 4, DFS 6
+@ANS A
+@EXP BFS: S, A, B, C, D, E, F = 7. DFS: S, A, D, E, B, F = 6.
+@WRONG B | Swapped.
+@WRONG C | BFS must also select E before F.
+@WRONG D | BFS finishes depth 1 and then D and E before F.
+
+@Q mcq 2 t=w2
+What are the time and space complexity of iterative deepening search, according to the lecture?
+@A Time O(b<sup>d</sup>), space O(bd)
+@B Time O(b<sup>d+1</sup>), space O(b<sup>d+1</sup>)
+@C Time O(b<sup>m</sup>), space O(bm)
+@D Time O(bd), space O(b<sup>d</sup>)
+@ANS A
+@EXP IDS has BFS's completeness and (unit-cost) optimality with DFS's linear memory.
+@WRONG B | BFS.
+@WRONG C | DFS.
+@WRONG D | Swapped.
+
+@Q mcq 3 t=w3
+Which classification fits a Sudoku solver?
+@A Fully observable, deterministic, sequential, static, discrete, single-agent
+@B Partially observable, stochastic, episodic, dynamic, continuous, multi-agent
+@C Fully observable, stochastic, sequential, dynamic, discrete, single-agent
+@D Partially observable, deterministic, episodic, static, discrete, multi-agent
+@ANS A
+@EXP The whole grid is visible, moves have certain effects, choices constrain later ones, nothing changes while thinking, the values are finite, and there is one solver (the lecture's single-agent example).
+@WRONG B | Nothing hidden, random, changing or competitive.
+@WRONG C | No randomness or change.
+@WRONG D | Fully visible and single-agent.
+
+@Q mcq 2 t=w3
+A thermostat switches the heating on when the temperature drops below 19 °C and off above 21 °C. What kind of agent is it?
+@A Simple reflex agent
+@B Utility-based agent
+@C Learning agent
+@D Goal-based agent with planning
+@ANS A
+@EXP It applies condition–action rules to the current percept. The lecture lists thermostats as agents.
+@WRONG B | It does not weigh outcomes with a utility.
+@WRONG C | It does not improve with experience.
+@WRONG D | It does not plan action sequences.
+
+@Q mcq 4 fig=g_mock1 t=w4
+What is the minimax value at the root?
+@A 7
+@B 9
+@C 5
+@D 8
+@ANS A
+@EXP Bottom MAX nodes: max(7, 3) = 7, max(6, 9) = 9, max(1, 5) = 5, max(4, 8) = 8. MIN nodes: min(7, 9) = 7, min(5, 8) = 5. Root: max(7, 5) = 7. (Alpha–beta would prune branch l: after i = 5 ≤ α = 7.)
+@WRONG B | A MAX value its MIN parent rejects.
+@WRONG C | The right MIN node's value.
+@WRONG D | A MAX value its MIN parent rejects.
+
+@Q mcq 6 fig=g_mock2 t=w4
+Which branches does alpha–beta prune (left to right)?
+@A A22, A23
+@B A32, A33
+@C A22, A23, A32, A33
+@D None
+@ANS A
+@EXP A1 = min(6, 4, 9) = 4, so α = 4. A2: A21 = 3 ≤ 4, so prune A22 and A23. A3: 5 &gt; 4 and 10 &gt; 4 must be examined, and the last leaf 2 brings it to 2, with nothing left to prune. Root = 4.
+@WRONG B | A31 and A32 are both above α, so there is no early cut-off in A3.
+@WRONG C | A3 is not pruned.
+@WRONG D | A2's first leaf triggers a cut-off.
+
+@Q mcq 3 t=w4
+MAX chooses between a1, a chance node giving 10 with probability 0.6 and 0 with probability 0.4, and a2, a chance node giving 7 or 4 with probability 0.5 each. Which move does expectiminimax choose, and with what value?
+@A a1, 6.0
+@B a2, 5.5
+@C a1, 10
+@D a2, 7
+@ANS A
+@EXP a1 = 0.6 × 10 + 0.4 × 0 = 6.0; a2 = 0.5 × 7 + 0.5 × 4 = 5.5. MAX picks a1.
+@WRONG B | 5.5 &lt; 6.0.
+@WRONG C | Uses the best outcome, not the expectation.
+@WRONG D | Uses the best outcome, not the expectation.
+
+@Q mcq 5 t=w5
+What is the CNF of P ⇒ (Q ∧ R)?
+@A (¬P ∨ Q) ∧ (¬P ∨ R)
+@B (P ∨ Q) ∧ (P ∨ R)
+@C ¬P ∨ (Q ∧ R) is already CNF
+@D (¬P ∧ Q) ∨ (¬P ∧ R)
+@ANS A
+@EXP Eliminate ⇒: ¬P ∨ (Q ∧ R). Distribute ∨ over ∧: (¬P ∨ Q) ∧ (¬P ∨ R). Verified by truth table.
+@WRONG B | The negation of P is lost.
+@WRONG C | CNF needs a conjunction of disjunctions; this has ∧ inside ∨.
+@WRONG D | Not equivalent, and not CNF.
+
+@Q mcq 4 t=w5
+Premises: (1) ¬P ∨ Q, (2) ¬Q ∨ R, (3) ¬R. What can be derived by resolution?
+@A ¬P
+@B P
+@C R
+@D Q ∧ ¬R
+@ANS A
+@EXP Resolve (2) with (3) on R: ¬Q. Resolve ¬Q with (1) on Q: ¬P. (In words: P ⇒ Q, Q ⇒ R and not R, so not P.) Verified by truth table.
+@WRONG B | The opposite of what is entailed.
+@WRONG C | Contradicts premise (3).
+@WRONG D | Q is not entailed; ¬Q is.
+
+@Q mcq 2 t=w5
+Which FOL sentence says "All students who study pass"?
+@A ∀x Student(x) ∧ Study(x) ⇒ Pass(x)
+@B ∀x Student(x) ∧ Study(x) ∧ Pass(x)
+@C ∃x Student(x) ∧ Study(x) ⇒ Pass(x)
+@D ∃x Student(x) ∧ Study(x) ∧ Pass(x)
+@ANS A
+@EXP ∀ goes with ⇒: for every x, if x is a student and studies, then x passes.
+@WRONG B | Says everything is a studying student who passes.
+@WRONG C | ∃ with ⇒ is almost trivially true.
+@WRONG D | Says only that some studying student passes.
+
+@Q mcq 2 t=w5
+Which entailment holds?
+@A (P ⇒ Q) ∧ (Q ⇒ R) ⊨ P ⇒ R
+@B P ⇒ Q ⊨ Q ⇒ P
+@C P ∨ Q ⊨ P
+@D P ⊨ P ∧ Q
+@ANS A
+@EXP Implication is transitive: in every model where both premises hold, P ⇒ R holds (verified by truth table).
+@WRONG B | The converse is not entailed (P false, Q true).
+@WRONG C | Q alone can make P ∨ Q true.
+@WRONG D | Q may be false.
+
+@Q mcq 4 t=w7
+A tree node holds 25 Setosa, 15 Versicolor and 10 Virginica flowers. What is its Gini impurity?
+@A 0.38
+@B 0.50
+@C 0.62
+@D 0.667
+@ANS C
+@EXP Proportions 0.5, 0.3, 0.2. Gini = 1 − (0.25 + 0.09 + 0.04) = 1 − 0.38 = 0.62.
+@WRONG A | Σp² without subtracting from 1.
+@WRONG B | Two equal classes.
+@WRONG D | Three equal classes.
+
+@Q mcq 4 t=w7
+A classifier has TP = 45, FP = 5, FN = 15, TN = 35. What are its precision, recall and F1?
+@A Precision 0.90, recall 0.75, F1 ≈ 0.82
+@B Precision 0.75, recall 0.90, F1 ≈ 0.82
+@C Precision 0.90, recall 0.75, F1 0.80
+@D Precision 0.80, recall 0.80, F1 0.80
+@ANS A
+@EXP Precision = 45/50 = 0.90; recall = 45/60 = 0.75; F1 = 2(0.9)(0.75)/(1.65) ≈ 0.818. (Accuracy = 80/100 = 0.80.)
+@WRONG B | Precision and recall are swapped.
+@WRONG C | 0.80 is the accuracy, not F1.
+@WRONG D | That is the accuracy everywhere.
+
+@Q mcq 2 t=w7
+A regression model is ŷ = 2 + 3x. For x = 4 the actual value is y = 15. What is the prediction and the residual?
+@A ŷ = 14, residual +1
+@B ŷ = 14, residual −1
+@C ŷ = 20, residual −5
+@D ŷ = 12, residual +3
+@ANS A
+@EXP ŷ = 2 + 12 = 14. Residual = y − ŷ = 15 − 14 = +1, so the point is above the line (under-prediction).
+@WRONG B | The residual is y − ŷ, not ŷ − y.
+@WRONG C | Multiplies wrongly.
+@WRONG D | Forgets the intercept.
+
+@Q mcq 2 t=w7
+In k-means, which step moves the centroids?
+@A The assign step, which gives each point to its nearest centroid
+@B The update step, which moves each centroid to the mean of its assigned points
+@C Choosing K
+@D The elbow method
+@ANS B
+@EXP Choose K → initialise → assign → update → repeat until assignments stop changing.
+@WRONG A | Assignment changes cluster membership, not centroid positions.
+@WRONG C | Choosing K happens once at the start.
+@WRONG D | The elbow method chooses K.
+
+@Q mcq 5 fig=perc_mock t=w8
+For inputs x = (2, 1, 2), what are z and the output of this perceptron?
+@A z = 1, y = 1
+@B z = 4, y = 1
+@C z = −2, y = 0
+@D z = 1, y = 0
+@ANS A
+@EXP z = 2·2 + (−1)·1 + 0.5·2 + (−3)·1 = 4 − 1 + 1 − 3 = 1 &gt; 0, so y = 1.
+@WRONG B | Forgets the bias.
+@WRONG C | Miscalculated.
+@WRONG D | z &gt; 0 gives 1.
+
+@Q mcq 3 t=w8
+How many trainable parameters (weights + biases) does a fully connected 10–8–1 network have?
+@A 88
+@B 97
+@C 19
+@D 80
+@ANS B
+@EXP Weights: 10 × 8 + 8 × 1 = 88. Biases: 8 + 1 = 9. Total 97.
+@WRONG A | Weights only.
+@WRONG C | Number of neurons.
+@WRONG D | First layer's weights only.
+
+@Q mcq 5 fig=conv_mock t=w9
+Convolve the 4 × 4 image with the 2 × 2 kernel [[1, 0], [0, −1]] (stride 1, no padding). The highlighted patch gives the top-left value. What is the full 3 × 3 feature map?
+@A [[1, 0, −1], [−1, 0, −1], [0, 0, 1]]
+@B [[1, 0, 1], [1, 0, 1], [0, 0, 1]]
+@C [[2, 0, 1], [1, 1, 0], [0, 2, 1]]
+@D [[−1, 0, 1], [1, 0, 1], [0, 0, −1]]
+@ANS A
+@EXP Each output = (top-left of the patch) − (bottom-right of the patch). Row 0: 2 − 1 = 1, 0 − 0 = 0, 1 − 2 = −1. Row 1: 1 − 2 = −1, 1 − 1 = 0, 0 − 1 = −1. Row 2: 0 − 0 = 0, 2 − 2 = 0, 1 − 0 = 1. Output size (4 − 2)/1 + 1 = 3.
+@WRONG B | Takes absolute values.
+@WRONG C | Copies the image instead of convolving.
+@WRONG D | Signs reversed.
+
+@Q mcq 4 t=w9
+A 28 × 28 × 1 image passes through a convolution with 6 filters of 5 × 5 (stride 1, no padding), then 2 × 2 max pooling with stride 2. What is the output shape?
+@A 24 × 24 × 6
+@B 12 × 12 × 6
+@C 14 × 14 × 6
+@D 12 × 12 × 1
+@ANS B
+@EXP Convolution: (28 − 5)/1 + 1 = 24, giving 24 × 24 × 6. Pooling halves height and width: 12 × 12 × 6 (the channels stay the same). (This is LeNet's first stage.)
+@WRONG A | Before pooling.
+@WRONG C | Pooling a 28 × 28 map, i.e. as if the convolution used padding.
+@WRONG D | The depth is the number of filters.
+
+@Q mcq 2 t=w9
+A convolutional layer has 128 filters of size 3 × 3, applied to an input with 64 channels, with one bias per filter. How many trainable parameters does it have?
+@A 73,856
+@B 73,728
+@C 1,152
+@D 8,320
+@ANS A
+@EXP Each filter is 3 × 3 × 64 = 576 weights plus 1 bias = 577. 128 filters × 577 = 73,856. The count does not depend on the image size because the filter weights are shared across locations.
+@WRONG B | Weights only (no biases).
+@WRONG C | 3 × 3 × 128, ignoring the 64 input channels.
+@WRONG D | 64 × 128 + 128, as if the filters were 1 × 1.
+
+@Q mcq 2 t=w10
+An LLM has a vocabulary of 50,000 tokens. How many probabilities does its final softmax output at each generation step?
+@A 50,000: one per token in the vocabulary
+@B 1
+@C 2, like the cat/dog network
+@D As many as there are words in the prompt
+@ANS A
+@EXP "An LLM is a classifier over its vocabulary": one class per token, and the softmax gives a probability for each, summing to 1. The next token is then chosen (or sampled) from that distribution.
+@WRONG B | Softmax gives a distribution, not a single number.
+@WRONG C | The cat/dog network had 2 classes; an LLM has one per vocabulary token.
+@WRONG D | The output size is fixed by the vocabulary, not the prompt length.
+
+@Q mcq 2 t=w10
+A user pastes a 300-page report into a chat. The model answers well about the beginning and the end but misses a key detail from the middle. Which limitation from the lecture explains this best?
+@A Knowledge cut-off
+@B Context limits: a finite window, and details in the middle of long inputs are used less reliably
+@C Sycophancy
+@D Tokenisation hides letters
+@ANS B
+@EXP The lecture's "Limitations are consequences of the mechanism" slide: context limits mean a finite window, and details in the middle of long inputs are used less reliably.
+@WRONG A | Cut-off is about events after training; the report was supplied in the context.
+@WRONG C | Sycophancy is agreeing with the user over correcting them.
+@WRONG D | Affects spelling and counting letters, not recalling a detail.
+
+@Q mcq 2 t=w10
+In a GAN, what is the generator trained to do?
+@A Classify images as real or fake
+@B Turn random noise into data that the discriminator cannot tell apart from real data
+@C Compress images into a latent space and decode them
+@D Remove noise from an image step by step
+@ANS B
+@EXP The generator tries to fool the discriminator; the discriminator tries to catch fakes. They compete (a zero-sum game) until the discriminator can no longer tell fake from real.
+@WRONG A | That is the discriminator's job.
+@WRONG C | That describes a VAE.
+@WRONG D | That describes a diffusion model's reverse process.
+
+@Q mcq 3 t=w11
+Q-learning update Q(s, a) ← Q(s, a) + α[r + γ max<sub>a′</sub> Q(s′, a′) − Q(s, a)] with Q(s, a) = 10, α = 0.1, r = −1, γ = 0.9, max<sub>a′</sub> Q(s′, a′) = 20. What is the new Q(s, a)?
+@A 10.7
+@B 17
+@C 11.8
+@D 9.9
+@ANS A
+@EXP Target = −1 + 0.9 × 20 = 17. Error = 17 − 10 = 7. New Q = 10 + 0.1 × 7 = 10.7.
+@WRONG B | The target, not the update.
+@WRONG C | An arithmetic slip; the step is 10 + 0.1 × 7 = 10.7.
+@WRONG D | Ignores the future value.
+
+@Q mcq 2 t=w11
+An ε-greedy agent has 4 actions and ε = 0.2. A random (exploration) move picks uniformly among all 4 actions. What is the probability it takes the greedy action?
+@A 0.80
+@B 0.85
+@C 0.95
+@D 0.20
+@ANS B
+@EXP 0.8 (exploit) + 0.2 × ¼ (explore, picking the greedy action by chance) = 0.85.
+@WRONG A | Ignores that exploration can pick the greedy action.
+@WRONG C | Miscalculated.
+@WRONG D | That is ε.

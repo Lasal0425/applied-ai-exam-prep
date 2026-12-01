@@ -1,0 +1,490 @@
+@WEEK w5 | Week 5 · Knowledge representation and reasoning (logic) | Lecture 5 (Dr Artie Basukoski), Tutorial Weeks 5–6, AIMA Chapters 7, 8 and 9
+@KEY <b>Kinds of knowledge representation:</b> logical (propositional, first-order); rule-based (production rules, CSPs); graphical (semantic networks, Bayesian networks, Markov networks); structured (frames, ontologies).
+@KEY <b>Syntax</b> defines which sentences are well formed; <b>semantics</b> defines their meaning (truth in a world/model). A <b>model</b> assigns true/false to every proposition symbol; n symbols give 2<sup>n</sup> models.
+@KEY <b>Entailment</b> KB ⊨ α: α is true in every model where KB is true. <b>Valid</b> = true in all models (A ∨ ¬A, A ⇒ A, (A ∧ (A ⇒ B)) ⇒ B). <b>Satisfiable</b> = true in some model. <b>Unsatisfiable</b> = true in none (A ∧ ¬A). Deduction theorem: KB ⊨ α iff (KB ⇒ α) is valid. Refutation: KB ⊨ α iff (KB ∧ ¬α) is unsatisfiable.
+@KEY <b>Truth tables:</b> P ⇒ Q is false only when P is true and Q is false. P ⇔ Q is true when both sides have the same value. Key equivalences: implication elimination (α ⇒ β) ≡ (¬α ∨ β); contraposition (α ⇒ β) ≡ (¬β ⇒ ¬α); biconditional elimination; De Morgan; distributivity.
+@KEY <b>CNF conversion:</b> (1) eliminate ⇔: α ⇔ β becomes (α ⇒ β) ∧ (β ⇒ α); (2) eliminate ⇒: α ⇒ β becomes ¬α ∨ β; (3) move ¬ inwards (De Morgan, double negation); (4) distribute ∨ over ∧ and flatten.
+@KEY <b>Inference:</b> soundness = derives only entailed sentences; completeness = can derive every entailed sentence. Truth-table model checking is sound and complete but exponential. Forward chaining (data-driven) and backward chaining (goal-driven) run in linear time and are complete for Horn clauses. Resolution is complete for propositional logic: add ¬query, resolve complementary literals, and if the empty clause (contradiction) appears, the query is entailed.
+@KEY <b>First-order logic</b> adds objects, relations and functions: constants (KingJohn), predicates (Brother, &gt;), functions (LeftLegOf), variables, connectives, equality, quantifiers ∀ ∃. Use ⇒ with ∀ ("∀x At(x,Berkeley) ⇒ Smart(x)") and ∧ with ∃ ("∃x At(x,Stanford) ∧ Smart(x)"). ∃x∀y ≠ ∀y∃x. Ontological commitment: propositional = facts; FOL = facts, objects, relations; temporal adds times; probability = degree of belief; fuzzy = degree of truth.
+@KEY <b>Prolog:</b> backward chaining with Horn clauses, depth-first, left to right; closed-world assumption (negation as failure); head :- body. Logic programming: encode knowledge in a KB, then ask queries.
+@READ CS50 AI lecture 1: Knowledge (video) | https://www.youtube.com/watch?v=HWQLez87vqM
+@READ Stanford truth-table tool | https://web.stanford.edu/class/cs103/tools/truth-table-tool/
+@READ SWISH: run Prolog in the browser | https://swish.swi-prolog.org/
+@READ Conjunctive normal form (Wikipedia) | https://en.wikipedia.org/wiki/Conjunctive_normal_form
+
+@Q mcq 2
+What does "KB ⊨ α" (the knowledge base entails α) mean?
+@A α is true in at least one model where KB is true
+@B α is true in every model in which KB is true
+@C KB and α are both valid
+@D α can be derived by forward chaining
+@ANS B
+@EXP KB ⊨ α if and only if α is true in all worlds where KB is true; every model of KB is a model of α. Example from the slide: x + y = 4 entails 4 = x + y. Entailment is defined by semantics; inference (e.g. forward chaining) is a procedure that tries to compute it.
+@WRONG A | That only shows KB ∧ α is satisfiable, which is much weaker.
+@WRONG C | Validity is a different property (true in all models).
+@WRONG D | Derivability depends on the procedure. Entailment is the semantic relation, and an incomplete procedure may miss entailed sentences.
+
+@Q mcq 2
+A KB contains "It is raining" and "The grass is wet". Which sentence does the lecture say it entails?
+@A "It is not raining"
+@B "Either it is raining or the grass is wet"
+@C "The grass is wet because it is raining"
+@D Nothing; facts cannot entail other sentences
+@ANS B
+@EXP In every model where both facts are true, the disjunction "raining ∨ wet" is also true, so it is entailed.
+@WRONG A | That contradicts the KB.
+@WRONG C | Causation cannot be expressed or derived in propositional logic.
+@WRONG D | Facts entail many sentences, e.g. any disjunction that contains one of them.
+
+@Q tf 1
+Syntax defines the meaning of sentences, i.e. their truth in a world.
+@ANS False
+@EXP Syntax defines which strings are well-formed sentences ("x + 2 ≥ y" is a sentence, "x2 + y &gt;" is not). Semantics defines meaning: the truth of a sentence in a world, e.g. x + 2 ≥ y is true where x = 7, y = 1 and false where x = 0, y = 6.
+
+@Q mcq 2
+When is P ⇒ Q false?
+@A When P is false and Q is true
+@B When P is true and Q is false
+@C When both are false
+@D When both are true
+@ANS B
+@EXP Implication is false only in the row P = true, Q = false. A false premise makes the implication true ("vacuously" true), which is why P ⇒ Q ≡ ¬P ∨ Q.
+@WRONG A | False premise, so the implication is true.
+@WRONG C | False premise, so true.
+@WRONG D | True premise and true conclusion, so true.
+
+@Q mcq 2
+Evaluate P1 ∧ (¬P2 ∨ ¬P3) in the model P1 = true, P2 = true, P3 = false.
+@A true
+@B false
+@C unknown
+@D cannot be evaluated without more symbols
+@ANS A
+@EXP Recursive evaluation from the slide: true ∧ (false ∨ true) = true ∧ true = true.
+@WRONG B | ¬P3 is true, so the disjunction is true.
+@WRONG C | Every symbol has a value in a model, so the sentence has a definite truth value.
+@WRONG D | All three symbols are assigned.
+
+@Q mcq 2
+How many models are there for a sentence with 5 proposition symbols?
+@A 5
+@B 10
+@C 25
+@D 32
+@ANS D
+@EXP Each symbol is true or false, so there are 2<sup>n</sup> models: 2<sup>5</sup> = 32 (the slide: 3 symbols give 8). This is why truth-table enumeration is "complete but exponential – slow".
+@WRONG A | One per symbol is not the count of assignments.
+@WRONG B | 2 × 5 is not how the combinations multiply.
+@WRONG C | 5<sup>2</sup> mixes up base and exponent.
+
+@Q mcq 3
+KB = P ∧ Q. Which statement is correct?
+@A KB ⊨ P, and KB ⊨ ¬P
+@B KB ⊨ P, but KB does not entail ¬P
+@C KB does not entail P
+@D KB entails neither P nor Q
+@ANS B
+@EXP The only model of KB is P = true, Q = true. In that row P is true, so KB ⊨ P. ¬P is false in that row, so KB does not entail ¬P. This is the lecture's truth-table example.
+@WRONG A | ¬P is false in KB's only model.
+@WRONG C | P is true in every model of KB.
+@WRONG D | Both P and Q are entailed.
+
+@Q mcq 2
+Which sentence is valid (true in every model)?
+@A A ∨ B
+@B A ∧ ¬A
+@C (A ∧ (A ⇒ B)) ⇒ B
+@D A ⇒ B
+@ANS C
+@EXP (A ∧ (A ⇒ B)) ⇒ B is modus ponens written as one sentence, and it is true in all four models. The slide's other valid examples: True, A ∨ ¬A, A ⇒ A.
+@WRONG A | Satisfiable but not valid (false when A and B are both false).
+@WRONG B | Unsatisfiable (true in no model).
+@WRONG D | False when A is true and B is false.
+
+@Q mcq 3
+Which statement connects validity with inference (the deduction theorem)?
+@A KB ⊨ α if and only if (KB ⇒ α) is valid
+@B KB ⊨ α if and only if (KB ∧ α) is unsatisfiable
+@C KB ⊨ α if and only if α is satisfiable
+@D KB ⊨ α if and only if KB is valid
+@ANS A
+@EXP Deduction theorem (slide). The satisfiability version is: KB ⊨ α iff (KB ∧ ¬α) is unsatisfiable, i.e. proof by contradiction (reductio ad absurdum), which is what resolution uses.
+@WRONG B | It is KB ∧ ¬α (with the negation) that must be unsatisfiable.
+@WRONG C | α being satisfiable says nothing about KB.
+@WRONG D | KB need not be valid.
+
+@Q mcq 3
+"All birds have feathers; Tweety is a bird. Prove: Tweety has feathers." The lecture shows a proof by assuming "Tweety does NOT have feathers". Which principle is this?
+@A KB ⊨ α iff (KB ∧ ¬α) is unsatisfiable
+@B KB ⊨ α iff KB ∨ α is valid
+@C Forward chaining from the goal
+@D Model checking with heuristic search
+@ANS A
+@EXP Add the negated conclusion to the KB. If the result is contradictory (unsatisfiable), the conclusion is entailed. Resolution works this way: step 1 is "add the negation of the query to the KB".
+@WRONG B | Not the stated principle.
+@WRONG C | Forward chaining starts from facts, not from a negated goal.
+@WRONG D | Heuristic model search (e.g. hill-climbing) is sound but incomplete, and it is not what the example does.
+
+@Q tf 1
+(A ∨ B) ∧ ¬(A ⇒ B) is satisfiable.
+@ANS True
+@EXP ¬(A ⇒ B) ≡ A ∧ ¬B, so the sentence is (A ∨ B) ∧ A ∧ ¬B, which is true when A = true and B = false. One satisfying model is enough. (AIMA exercise 7.4.)
+
+@Q tf 1
+A ⇔ B ⊨ A ∨ B
+@ANS False
+@EXP A ⇔ B is true in the model A = false, B = false, but A ∨ B is false there. One model of the KB where the conclusion fails is enough to show non-entailment. (A ⇔ B does entail ¬A ∨ B.)
+
+@Q tf 1
+(A ∧ B) ⊨ (A ⇔ B)
+@ANS True
+@EXP The only model of A ∧ B is A = B = true, and there A ⇔ B is true. So every model of the left side is a model of the right side.
+
+@Q mcq 3
+Which equivalence is called contraposition?
+@A (α ⇒ β) ≡ (¬α ∨ β)
+@B (α ⇒ β) ≡ (¬β ⇒ ¬α)
+@C (α ⇒ β) ≡ (β ⇒ α)
+@D ¬(α ∧ β) ≡ (¬α ∨ ¬β)
+@ANS B
+@EXP Contraposition: "if it rains the grass is wet" is equivalent to "if the grass is not wet it is not raining".
+@WRONG A | That is implication elimination.
+@WRONG C | That is the converse, which is NOT equivalent (P ⇒ Q does not entail Q ⇒ P).
+@WRONG D | That is De Morgan's law.
+
+@Q mcq 2
+Which is a De Morgan law?
+@A ¬(α ∨ β) ≡ (¬α ∧ ¬β)
+@B ¬(α ∨ β) ≡ (¬α ∨ ¬β)
+@C (α ∧ (β ∨ γ)) ≡ ((α ∧ β) ∨ γ)
+@D ¬¬α ≡ ¬α
+@ANS A
+@EXP De Morgan: ¬(α ∧ β) ≡ (¬α ∨ ¬β) and ¬(α ∨ β) ≡ (¬α ∧ ¬β). When the negation moves inside, the connective flips.
+@WRONG B | The ∨ must become ∧.
+@WRONG C | Distributivity is (α ∧ (β ∨ γ)) ≡ ((α ∧ β) ∨ (α ∧ γ)).
+@WRONG D | Double-negation elimination gives ¬¬α ≡ α.
+
+@Q mcq 5
+Using the lecture's four steps, what is the CNF of B1 ⇔ (P1 ∨ P2)?
+@A (¬B1 ∨ P1 ∨ P2) ∧ (¬P1 ∨ B1) ∧ (¬P2 ∨ B1)
+@B (B1 ∨ P1 ∨ P2) ∧ (P1 ∨ ¬B1)
+@C (¬B1 ∧ P1 ∧ P2) ∨ (¬P1 ∧ B1)
+@D (¬B1 ∨ P1) ∧ (¬B1 ∨ P2)
+@ANS A
+@EXP Step 1: (B1 ⇒ (P1 ∨ P2)) ∧ ((P1 ∨ P2) ⇒ B1). Step 2: (¬B1 ∨ P1 ∨ P2) ∧ (¬(P1 ∨ P2) ∨ B1). Step 3 (De Morgan): (¬B1 ∨ P1 ∨ P2) ∧ ((¬P1 ∧ ¬P2) ∨ B1). Step 4 (distribute ∨ over ∧): (¬B1 ∨ P1 ∨ P2) ∧ (¬P1 ∨ B1) ∧ (¬P2 ∨ B1).
+@WRONG B | Signs are wrong and a clause is missing.
+@WRONG C | This is a disjunction of conjunctions (DNF-like), not CNF.
+@WRONG D | This says B1 implies both P1 and P2, which is wrong, and the reverse direction is missing.
+
+@Q mcq 5
+Tutorial question 5, S3: convert A ⇔ (B ∨ E) to clausal form (CNF).
+@A (¬A ∨ B ∨ E) ∧ (¬B ∨ A) ∧ (¬E ∨ A)
+@B (A ∨ B ∨ E) ∧ (B ∨ ¬A)
+@C (¬A ∨ B) ∧ (¬A ∨ E) ∧ (A ∨ ¬B ∨ ¬E)
+@D (¬A ∧ B ∧ E) ∨ (A ∧ ¬B)
+@ANS A
+@EXP Same pattern as the lecture's B1 example. (A ⇒ (B ∨ E)) ∧ ((B ∨ E) ⇒ A) → (¬A ∨ B ∨ E) ∧ (¬(B ∨ E) ∨ A) → (¬A ∨ B ∨ E) ∧ ((¬B ∧ ¬E) ∨ A) → (¬A ∨ B ∨ E) ∧ (¬B ∨ A) ∧ (¬E ∨ A). The other tutorial sentences: S1 E ⇒ D gives ¬E ∨ D; S2 C ∧ F ⇒ ¬B gives ¬C ∨ ¬F ∨ ¬B. Question 6d asks whether these clauses contradict each other: they do not, because the set is satisfiable (e.g. A, B, D true and C, E, F false).
+@WRONG B | Signs are wrong and a clause is missing.
+@WRONG C | This would need A to imply both B and E, which is wrong.
+@WRONG D | Not in CNF.
+
+@Q mcq 3
+What is the clausal form of C ∧ F ⇒ ¬B (tutorial S2)?
+@A ¬C ∨ ¬F ∨ ¬B
+@B ¬C ∧ ¬F ∧ ¬B
+@C C ∨ F ∨ ¬B
+@D ¬(C ∨ F) ∨ B
+@ANS A
+@EXP Eliminate ⇒: ¬(C ∧ F) ∨ ¬B. De Morgan: ¬C ∨ ¬F ∨ ¬B, a single clause.
+@WRONG B | De Morgan turns ¬(C ∧ F) into a disjunction, not a conjunction.
+@WRONG C | The negations on C and F are missing.
+@WRONG D | Wrong use of De Morgan, and the sign of B is wrong.
+
+@Q mcq 4
+Tutorial question 6: is [(Study ⇒ Pass) ∨ (Persistence ⇒ Pass)] ⇒ [(Study ∧ Persistence) ⇒ Pass] valid, satisfiable or unsatisfiable?
+@A Valid
+@B Satisfiable but not valid
+@C Unsatisfiable
+@D It is not a well-formed sentence
+@ANS A
+@EXP Left side in CNF: (¬S ∨ P) ∨ (¬Pe ∨ P) = ¬S ∨ ¬Pe ∨ P. Right side: ¬(S ∧ Pe) ∨ P = ¬S ∨ ¬Pe ∨ P. Both sides are the same clause, so X ⇒ X is true in every model: valid. A truth table over the 3 symbols confirms all 8 rows are true. With resolution: negate the sentence, giving clauses (¬S ∨ ¬Pe ∨ P), S, Pe, ¬P. These resolve to the empty clause, so the negation is unsatisfiable.
+@WRONG B | No model makes it false.
+@WRONG C | It is true in every model, the opposite of unsatisfiable.
+@WRONG D | It is a correctly formed propositional sentence.
+
+@Q mcq 5
+The forward-chaining KB from the lecture is: P ⇒ Q, L ∧ M ⇒ P, B ∧ L ⇒ M, A ∧ P ⇒ L, A ∧ B ⇒ L, A, B. In what order does forward chaining add new facts, and is Q entailed?
+@A L, M, P, Q; yes
+@B P, Q, L, M; yes
+@C M, L, Q, P; yes
+@D Nothing can fire, because no rule has all premises known; Q is not entailed
+@ANS A
+@EXP Known: A, B. A ∧ B ⇒ L fires, giving L. B ∧ L ⇒ M fires, giving M. L ∧ M ⇒ P fires, giving P. P ⇒ Q fires, giving Q, the query, so stop. (A ∧ P ⇒ L also fires but adds nothing new.) "Fire any rule whose premises are satisfied in the KB, add its conclusion, until the query is found."
+@WRONG B | P cannot be derived before L and M.
+@WRONG C | M needs L first.
+@WRONG D | A ∧ B ⇒ L fires immediately.
+
+@Q mcq 3
+Using backward chaining on the same KB with query Q, what is the first rule used and what are the next subgoals?
+@A P ⇒ Q; the subgoal is P, which needs L and M
+@B A ∧ B ⇒ L; the subgoals are A and B
+@C B ∧ L ⇒ M; the subgoal is M
+@D No rule concludes Q, so it fails
+@ANS A
+@EXP Backward chaining works back from the query: to prove Q, find a rule that concludes Q (P ⇒ Q) and prove its premises. P needs L ∧ M (via L ∧ M ⇒ P). L comes from A ∧ B ⇒ L (A and B are facts), M from B ∧ L ⇒ M. It avoids loops by checking whether a subgoal is already on the goal stack, and avoids repeated work by remembering subgoals already proved or failed.
+@WRONG B | BC starts from the query, not from the facts.
+@WRONG C | M is needed only later, as a premise of P.
+@WRONG D | P ⇒ Q concludes Q.
+
+@Q mcq 2
+Which kind of reasoning is "goal-driven" and fits questions such as "Where are my keys?"
+@A Forward chaining
+@B Backward chaining
+@C Truth-table enumeration
+@D Breadth-first search
+@ANS B
+@EXP "FC is data-driven, cf. automatic, unconscious processing, e.g. object recognition, routine decisions; it may do lots of work irrelevant to the goal. BC is goal-driven, appropriate for problem-solving, e.g. Where are my keys? How do I get into a PhD program? The complexity of BC can be much less than linear in the size of the KB."
+@WRONG A | Forward chaining is data-driven.
+@WRONG C | Enumeration is model checking, not goal-driven chaining.
+@WRONG D | Not an inference method for KBs.
+
+@Q tf 1
+Forward and backward chaining run in linear time and are complete for Horn clauses.
+@ANS True
+@EXP Lecture summary: "Forward, backward chaining are linear-time, complete for Horn clauses. Resolution is complete for propositional logic." A Horn clause has at most one positive literal, e.g. (A ∧ B ⇒ L) = ¬A ∨ ¬B ∨ L.
+
+@Q mcq 2
+Resolve the clauses (¬A ∨ B) and (A ∨ C). What is the resolvent?
+@A B ∨ C
+@B A ∨ B
+@C ¬A ∨ C
+@D The empty clause
+@ANS A
+@EXP Resolution removes a complementary pair (A in one clause, ¬A in the other) and joins what is left: (¬A ∨ B), (A ∨ C) ⊢ (B ∨ C).
+@WRONG B | A is the literal that was cancelled.
+@WRONG C | ¬A is also cancelled.
+@WRONG D | The empty clause arises only from two clauses that are single complementary literals, e.g. C and ¬C.
+
+@Q mcq 3
+The lecture's resolution example: KB = {A ∨ B, A ⇒ C, B ⇒ C}; prove C. What is the first step?
+@A Add C to the KB
+@B Add ¬C to the KB, then resolve until a contradiction is found
+@C Convert C to ¬A ∨ ¬B
+@D Use forward chaining from A
+@ANS B
+@EXP Resolution is proof by contradiction. Step 1: add the negation of the query. Clauses: A ∨ B; ¬A ∨ C; ¬B ∨ C; ¬C. Resolving gives B ∨ C (from 1, 2), ¬A (2, 4), ¬B (3, 4), C (5, 7), and then C with ¬C gives a contradiction, so KB ⊨ C.
+@WRONG A | Adding the goal itself proves nothing.
+@WRONG C | Not a valid transformation.
+@WRONG D | A is not known to be true (only A ∨ B is), so forward chaining cannot start from it.
+
+@Q mcq 5
+Premises: (1) ¬A ∨ B, (2) ¬B ∨ C, (3) A. Which conclusion can be derived by propositional resolution?
+@A ¬C
+@B C
+@C ¬A
+@D A ∧ ¬B
+@ANS B
+@EXP Resolve (1) with (3) on A to get B. Resolve B with (2) to get C. (In refutation form, add ¬C and derive the empty clause.)
+@WRONG A | It contradicts what the KB entails.
+@WRONG C | A is a premise.
+@WRONG D | B follows from the KB, so ¬B cannot.
+
+@Q tf 1
+Resolution is complete for propositional logic.
+@ANS True
+@EXP Lecture summary. If KB ⊨ α, resolution applied to KB ∧ ¬α in CNF will eventually derive the empty clause. Propositional resolution also always terminates, because only finitely many clauses can be built from finitely many symbols.
+
+@Q mcq 3
+What is the difference between soundness and completeness of an inference procedure?
+@A Sound: derives only entailed sentences. Complete: can derive every entailed sentence.
+@B Sound: can derive every entailed sentence. Complete: derives only entailed sentences.
+@C Both mean the procedure runs in linear time
+@D Sound means the KB is satisfiable; complete means the KB is valid
+@ANS A
+@EXP Lecture summary: soundness means derivations produce only entailed sentences; completeness means derivations can produce all entailed sentences. Heuristic model search (e.g. hill-climbing) is "sound but incomplete".
+@WRONG B | The definitions are swapped.
+@WRONG C | Time complexity is a separate matter.
+@WRONG D | These are properties of procedures, not of the KB.
+
+@Q mcq 3
+Which statement about proof methods is correct, according to the slides?
+@A Truth-table enumeration is always polynomial in the number of symbols
+@B Proof methods are either applications of inference rules (often needing a normal form: Horn clauses for backward chaining, CNF for resolution) or model checking (truth-table enumeration, or heuristic search in model space)
+@C Model checking never needs the truth values of symbols
+@D Resolution works directly on any sentence without conversion
+@ANS B
+@EXP The "Proof methods" slide divides them into these two families. Truth-table enumeration is always exponential in n; heuristic search in model space (hill-climbing) is sound but incomplete.
+@WRONG A | It is always exponential (2<sup>n</sup> models).
+@WRONG C | Model checking is exactly assigning truth values.
+@WRONG D | Resolution needs CNF.
+
+@Q mcq 2
+Under which kind of knowledge representation does the lecture place frames (slots and values for stereotypical situations) and ontologies?
+@A Logical representation
+@B Rule-based representation
+@C Graphical representation
+@D Structured representation
+@ANS D
+@EXP Structured: frames, ontologies (often with description logics). Logical: propositional, first-order. Rule-based: production rules, CSPs. Graphical: semantic networks, Bayesian networks, Markov networks.
+@WRONG A | Logical covers propositional and first-order logic.
+@WRONG B | Rule-based covers production rules and CSPs.
+@WRONG C | Graphical covers semantic, Bayesian and Markov networks.
+
+@Q mcq 2
+Which representation models probabilistic relationships with a directed graph, for reasoning under uncertainty?
+@A Semantic network
+@B Bayesian network
+@C Markov network
+@D Frame
+@ANS B
+@EXP Bayesian networks: directed graphs of probabilistic dependencies. Markov networks: undirected graphs capturing local dependencies. Semantic networks: concepts as nodes, relationships as edges (not probabilistic).
+@WRONG A | Not probabilistic.
+@WRONG C | Undirected.
+@WRONG D | A slot-and-value structure, not a graph of probabilities.
+
+@Q mcq 3
+According to the "Logics in general" table, what are the ontological commitment and the epistemological commitment of first-order logic?
+@A Facts; degree of belief
+@B Facts, objects and relations; true/false/unknown
+@C Facts + degree of truth; known interval value
+@D Facts, objects, relations and times; true/false/unknown
+@ANS B
+@EXP Ontological = what exists in the world; epistemological = what the agent can believe about it. Propositional: facts / true-false-unknown. FOL: facts, objects, relations / true-false-unknown. Temporal: adds times. Probability theory: facts / degree of belief. Fuzzy logic: facts + degree of truth / known interval value.
+@WRONG A | That is probability theory.
+@WRONG C | That is fuzzy logic.
+@WRONG D | That is temporal logic.
+
+@Q mcq 3
+Which statement gives a real limitation of propositional logic?
+@A It cannot represent negated or disjunctive information
+@B It cannot express general rules such as "pits cause breezes in adjacent squares" except by writing one sentence per square
+@C The meaning of a sentence depends on its context, as in natural language
+@D It is not compositional
+@ANS B
+@EXP "Propositional logic has very limited expressive power… e.g. cannot say 'pits cause breezes in adjacent squares' except by writing one sentence for each square." First-order logic fixes this with variables and quantifiers.
+@WRONG A | Propositional logic does allow partial, disjunctive and negated information (unlike most databases), which is listed as a strength.
+@WRONG C | Its meaning is context-independent, unlike natural language.
+@WRONG D | It is compositional: the meaning of B1,1 ∧ P1,2 comes from the meanings of its parts.
+
+@Q mcq 3
+Which FOL sentence correctly says "Everyone at Berkeley is smart"?
+@A ∀x At(x, Berkeley) ∧ Smart(x)
+@B ∀x At(x, Berkeley) ⇒ Smart(x)
+@C ∃x At(x, Berkeley) ⇒ Smart(x)
+@D ∃x At(x, Berkeley) ∧ Smart(x)
+@ANS B
+@EXP With ∀, the usual connective is ⇒: for every object, if it is at Berkeley then it is smart. The sentence is roughly the conjunction of that implication over every object.
+@WRONG A | This says everyone (KingJohn, Richard, even Berkeley itself) is at Berkeley and is smart. Using ∧ with ∀ is the classic mistake.
+@WRONG C | ∃ with ⇒ is true as soon as one object is not at Berkeley, so it says almost nothing.
+@WRONG D | This says someone at Berkeley is smart, not everyone.
+
+@Q mcq 3
+Which FOL sentence correctly says "Someone at Stanford is smart"?
+@A ∃x At(x, Stanford) ∧ Smart(x)
+@B ∃x At(x, Stanford) ⇒ Smart(x)
+@C ∀x At(x, Stanford) ∧ Smart(x)
+@D ∀x At(x, Stanford) ⇒ Smart(x)
+@ANS A
+@EXP With ∃, the usual connective is ∧: there is some object that is at Stanford and is smart. The sentence is roughly the disjunction of that conjunction over every object.
+@WRONG B | ∃ with ⇒ is true if there is anyone not at Stanford, which is the classic mistake.
+@WRONG C | This says everyone is at Stanford and smart.
+@WRONG D | This says everyone at Stanford is smart.
+
+@Q mcq 3
+What does ∃x ∀y Loves(x, y) mean?
+@A Everyone is loved by at least one person
+@B There is someone who loves everyone
+@C Everyone loves someone
+@D Nobody loves anyone
+@ANS B
+@EXP Read left to right: there exists an x such that for all y, x loves y. The order of different quantifiers matters: ∃x ∀y is not the same as ∀y ∃x. Quantifiers of the same kind can be swapped (∀x ∀y ≡ ∀y ∀x).
+@WRONG A | That is ∀y ∃x Loves(x, y).
+@WRONG C | That is ∀x ∃y Loves(x, y).
+@WRONG D | That is ¬∃x ∃y Loves(x, y).
+
+@Q tf 1
+∀x Likes(x, IceCream) is equivalent to ¬∃x ¬Likes(x, IceCream).
+@ANS True
+@EXP Quantifier duality: "everyone likes ice cream" means "there is nobody who does not like ice cream". In general ∀x P ≡ ¬∃x ¬P and ∃x P ≡ ¬∀x ¬P.
+
+@Q tf 1
+If Spouse(x, z) means "x is the spouse of z", then ∀x, y, z Spouse(x, z) ∧ Spouse(y, z) ⇒ x = y says that everyone has at most one spouse.
+@ANS True
+@EXP For any z, if x and y are both spouses of z, then x and y are the same object. So no one can have two different spouses. It does not say everyone has a spouse (that would need ∀z ∃x Spouse(x, z)). So a claim that this formula means "everyone can be the spouse of any given person" would be false.
+
+@Q mcq 2
+In first-order logic syntax, what kinds of symbol are KingJohn, Brother, LeftLegOf and x?
+@A Constant, predicate, function, variable
+@B Predicate, constant, variable, function
+@C Function, predicate, constant, variable
+@D Constant, function, predicate, quantifier
+@ANS A
+@EXP Slide "Syntax of FOL": constants KingJohn, 2, UCB; predicates Brother, &gt;; functions Sqrt, LeftLegOf; variables x, y, a, b; connectives ∧ ∨ ¬ ⇒ ⇔; equality =; quantifiers ∀ ∃. A predicate gives true or false (a relation); a function gives an object.
+@WRONG B | Brother is a predicate (relation), not a constant.
+@WRONG C | KingJohn is a constant (an object name).
+@WRONG D | Brother is a predicate; x is a variable.
+
+@Q mcq 3
+Which sentence expresses "One's mother is one's female parent"?
+@A ∀x, y Mother(x, y) ⇔ (Female(x) ∧ Parent(x, y))
+@B ∃x, y Mother(x, y) ∧ Female(x)
+@C ∀x Mother(x) ⇒ Female(x)
+@D ∀x, y Parent(x, y) ⇒ Mother(x, y)
+@ANS A
+@EXP The lecture's "Fun with sentences" slide. Definitions use ⇔ because they work both ways. Others on the slide: "Brothers are siblings" ∀x,y Brother(x,y) ⇒ Sibling(x,y); "Sibling is symmetric" ∀x,y Sibling(x,y) ⇔ Sibling(y,x).
+@WRONG B | This only says some mother is female.
+@WRONG C | Mother is a binary relation, and this ignores Parent.
+@WRONG D | This would make every parent a mother, including fathers.
+
+@Q tf 1
+In first-order logic, the sentence 1 = 2 is satisfiable.
+@ANS True
+@EXP Equality term1 = term2 is true under an interpretation iff both terms refer to the same object. The symbols "1" and "2" are just constant symbols, and an interpretation may map both to the same object, so the sentence can be true. The lecture: "1 = 2 and ∀x (Sqrt(x) * Sqrt(x)) = x are satisfiable (Discuss?); 2 = 2 is valid."
+
+@Q mcq 2
+In FOL, what does an interpretation specify?
+@A Which inference rules may be used
+@B Referents: constant symbols → objects, predicate symbols → relations, function symbols → functional relations
+@C The order in which quantifiers must be written
+@D The number of clauses in CNF
+@ANS B
+@EXP Sentences are true with respect to a model and an interpretation. The model contains at least one object and the relations among them. An atomic sentence predicate(term1, …, termn) is true iff the objects referred to by the terms are in the relation referred to by the predicate.
+@WRONG A | Inference rules belong to proof procedures.
+@WRONG C | Not the role of an interpretation.
+@WRONG D | Unrelated.
+
+@Q mcq 3
+Which statement about Prolog is correct?
+@A It uses forward chaining, breadth first
+@B It uses backward chaining with Horn clauses, depth first and left to right, with the closed-world assumption (negation as failure)
+@C It uses resolution on arbitrary FOL sentences, with full classical negation
+@D It cannot do arithmetic
+@ANS B
+@EXP Slide "Prolog systems": "Basis: backward chaining with Horn clauses + bells &amp; whistles… depth-first, left-to-right backward chaining… built-in predicates for arithmetic (X is Y*Z+3)… closed-world assumption ('negation as failure')". Example: alive(X) :- not dead(X). The query alive(joe) succeeds if dead(joe) fails.
+@WRONG A | Prolog is backward chaining, depth first.
+@WRONG C | Prolog is restricted to Horn clauses and uses negation as failure, not classical negation.
+@WRONG D | It has built-in arithmetic.
+
+@Q mcq 3
+Given append([],Y,Y). and append([X|L],Y,[X|Z]) :- append(L,Y,Z)., how many answers does the query append(A, B, [1,2]) produce?
+@A 1
+@B 2
+@C 3
+@D 4
+@ANS C
+@EXP A = [], B = [1,2]; A = [1], B = [2]; A = [1,2], B = []. A list of length n can be split in n + 1 ways. This shows Prolog's relational style: the same program can append lists or split them.
+@WRONG A | Prolog backtracks to find every solution.
+@WRONG B | It misses either the empty prefix or the empty suffix.
+@WRONG D | A two-element list has only three splits.
+
+@Q mcq 2
+In the lecture's comparison of logic programming with ordinary programming, which step belongs to logic programming?
+@A Figure out the solution, then program it
+@B Encode the information in a KB, encode the problem instance as facts, and ask queries
+@C Debug procedural errors such as x := x + 2
+@D Apply the program to the data
+@ANS B
+@EXP Logic programming: identify the problem, assemble information, (tea break), encode information in the KB, encode the problem instance as facts, ask queries, find false facts. Ordinary programming: figure out the solution, program it, encode the instance as data, apply the program, debug procedural errors. "Should be easier to debug Capital(NewYork, US) than x := x + 2!"
+@WRONG A | Ordinary programming.
+@WRONG C | Ordinary programming.
+@WRONG D | Ordinary programming.

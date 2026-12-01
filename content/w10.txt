@@ -1,0 +1,396 @@
+@WEEK w10 | Week 10 · Large language models and generative AI | Lecture "Generative AI and LLMs" (Dr Ester Bonmati), AIMA Chapters 24–25
+@KEY <b>Generative AI</b> produces new content (text, images, audio, video, code, molecules) rather than only labelling its input. The term describes what a system does, not an architecture. LLMs are one type. Four families: VAE (2013, compress to a small latent space then decode), GAN (2014, two competing networks), Transformer (2017, attention over a sequence), Diffusion (2020, add noise then learn to remove it step by step).
+@KEY <b>An LLM is a next-token predictor.</b> It learns P(next token | text so far) from huge unlabelled text and generates an answer token by token in a loop. It does not look answers up in a database. It is a softmax classifier over its vocabulary (tens of thousands to a few hundred thousand classes). Sampling (not always the top token) is why the same prompt can give different answers.
+@KEY <b>Pipeline:</b> tokenisation → embedding → position → transformer blocks → probabilities → next token. <b>Tokens</b> are pieces of words (a trade-off between characters, which give long sequences, and whole words, which give huge vocabularies and no entry for new words). The model sees IDs, not letters, so spelling and letter counting are hard, long numbers get split, and limits are counted in tokens.
+@KEY <b>Embeddings</b> are learned vectors (one row per token, trained by gradient descent). Similar contexts give nearby vectors; the dot product measures similarity. <b>Position</b> vectors are added because attention alone treats tokens as an unordered set ("dog bites man" vs "man bites dog"). <b>Self-attention</b> relates every token to every other token, pulling in information from the tokens that help interpret it; many layers and heads.
+@KEY <b>Training stages:</b> pre-training (huge text, next-token prediction: no hand labels, the next token is the answer) → instruction tuning (instruction → good response pairs, supervised) → preference tuning (comparisons between responses, e.g. RLHF). <b>Transfer learning:</b> adapt a base model (GPT) with smaller, specific data (ChatGPT).
+@KEY <b>Limits come from the mechanism:</b> knowledge cut-off (frozen weights), bias (statistics of the data), prompt sensitivity, context limits (details in the middle of long inputs are used less reliably), reasoning limits (fixed computation per token), sycophancy (preference training can reward agreeing). Hallucination: it is trained to continue plausibly, rare facts are thin, and nothing checks the answer against the world. Fluent ≠ true, so verify. <b>Grounding</b> (search or retrieval) adds documents to the context and returns sources.
+@KEY <b>Prompting:</b> do not mix topics in one chat (open a new one); do not pack too many instructions into one prompt; add context. <b>Risks:</b> bias, privacy, copyright, academic integrity, energy, over-reliance. Gebru: "On the Dangers of Stochastic Parrots" (2021); Buolamwini &amp; Gebru (2018) found facial recognition less accurate for darker-skinned women. Human–AI teaming (HAIT, Berretta et al. 2023).
+@READ 3Blue1Brown: LLMs explained briefly (video) | https://www.youtube.com/watch?v=LPZh9BOjkQs
+@READ 3Blue1Brown: Transformers (video) | https://www.youtube.com/watch?v=wjZofJX0v4M
+@READ 3Blue1Brown: Attention (video) | https://www.youtube.com/watch?v=eMlx5fFNoYc
+@READ Karpathy: Intro to Large Language Models (video) | https://www.youtube.com/watch?v=zjkBMFhNj_g
+@READ Transformer Explainer (interactive) | https://poloclub.github.io/transformer-explainer/
+@READ The Illustrated Transformer | https://jalammar.github.io/illustrated-transformer/
+@READ OpenAI tokenizer (see tokens) | https://platform.openai.com/tokenizer
+@READ GAN Lab (interactive) | https://poloclub.github.io/ganlab/
+
+@Q mcq 2
+How does the lecture define generative AI?
+@A Any model that only labels or classifies its input
+@B Any model that produces new content (text, images, audio, video, code, molecules); the term describes what the system does, not a specific architecture
+@C Only transformer-based chatbots
+@D Any rule-based expert system
+@ANS B
+@EXP "Generative AI is any model that produces new content… rather than only labelling or predicting something about its input. The term refers to what the system does, not to a specific architecture." Most modern GenAI uses deep neural networks.
+@WRONG A | Labelling is discriminative, the opposite.
+@WRONG C | GANs, VAEs and diffusion models are generative too.
+@WRONG D | Expert systems reason with rules; they do not generate new content.
+
+@Q tf 1
+Large language models are a type of generative AI.
+@ANS True
+@EXP They generate new text (one token at a time). The lecture: "Large Language Models (LLMs) are a type of generative AI."
+
+@Q mcq 3
+Match each generative model family to its core idea, as on the lecture's table.
+@A VAE: two networks competing; GAN: compress then decode; Transformer: add and remove noise; Diffusion: attention
+@B VAE: compress to a small space, then decode; GAN: two networks competing; Transformer: attention over a sequence; Diffusion: add noise and learn to remove it step by step
+@C All four use attention over a sequence
+@D VAE: attention; GAN: diffusion; Transformer: competition; Diffusion: compression
+@ANS B
+@EXP VAE 2013 (images, voice); GAN 2014 (images); Transformer 2017 (text, audio); Diffusion 2020 (images, audio, video). "Generative AI is not that new…"
+@WRONG A | The ideas are shuffled.
+@WRONG C | Only transformers are built on attention.
+@WRONG D | The ideas are shuffled.
+
+@Q mcq 3 fig=gan
+Which generative model does this diagram show, and what are Network 1 and Network 2?
+@A A VAE: Network 1 is the encoder, Network 2 the decoder
+@B A GAN: Network 1 is the generator (noise → fake image), Network 2 is the discriminator (real or fake?)
+@C A diffusion model: Network 1 adds noise, Network 2 removes it
+@D A transformer: Network 1 is the encoder, Network 2 the decoder
+@ANS B
+@EXP GAN: the generator turns random noise into fake data; the discriminator tries to tell real images from fake ones. They compete (a zero-sum game, as in Week 4), and training continues until the discriminator cannot tell them apart.
+@WRONG A | A VAE has no real-or-fake judge.
+@WRONG C | Diffusion has no discriminator.
+@WRONG D | A transformer is not built on a real/fake contest.
+
+@Q mcq 3 fig=vae
+Which generative model does this diagram show?
+@A GAN
+@B Variational auto-encoder (VAE)
+@C Diffusion model
+@D Perceptron
+@ANS B
+@EXP VAE: an encoder compresses the input into a latent space (feature map); a decoder reconstructs it. Training makes the output similar to the input. At inference you sample from the latent (Gaussian) distribution and decode to get new data.
+@WRONG A | A GAN has a generator and a discriminator.
+@WRONG C | Diffusion adds and removes noise over many steps.
+@WRONG D | A perceptron is a single neuron classifier.
+
+@Q mcq 3 fig=diffusion
+This diagram shows a diffusion model's forward process. How does the model generate a new image?
+@A It runs the forward process again
+@B It starts from random noise and removes noise step by step (the reverse, denoising process) until a clear image remains
+@C It retrieves the most similar image from its training set
+@D A discriminator chooses the best image
+@ANS B
+@EXP Forward (training data): progressively add Gaussian noise until the image is pure noise. Reverse (generation): start with a random noisy image and remove some noise at each step until none is left. Diffusion is the current state of the art for images, audio and video.
+@WRONG A | The forward process destroys images; it does not make them.
+@WRONG C | Generation creates new images; it is not retrieval.
+@WRONG D | That is a GAN component.
+
+@Q mcq 2
+Lecture poll: where does ChatGPT's answer to "What is a neural network?" come from?
+@A It is looked up in a stored database of answers
+@B It is found by a live web search
+@C It is produced by rules that programmers wrote
+@D It is generated token by token from learned patterns
+@ANS D
+@EXP "An LLM generates new text; it does not retrieve stored answers. Its one job: estimate the probability of the next token. An answer is many next-token predictions in a loop." What it learned lives in billions of weights, not in a database. (Some products add search, but the model itself generates.)
+@WRONG A | There is no database of stored answers.
+@WRONG B | Only when a search tool is added (grounding); the base model does not search.
+@WRONG C | Nobody writes rules for each answer.
+
+@Q mcq 3
+Given "Neural networks are a type of", suppose the model's probabilities are: machine 50%, model 25%, artificial 24%, other 1%. Why might two people get different continuations from the same prompt?
+@A The model always picks "machine"
+@B LLMs often sample from the distribution instead of always taking the most probable token, which makes outputs less flat and repetitive but different each time
+@C The model's weights change between the two requests
+@D The prompts are tokenised differently each time
+@ANS B
+@EXP "If we always get the most probable word, the output will not be very creative… What ChatGPT and other LLMs do is randomly select words that are not the most probable ones." So the same prompt can give different answers (Myth or reality: reality).
+@WRONG A | That is greedy decoding, which would give the same answer every time.
+@WRONG C | Weights are frozen at inference.
+@WRONG D | The same text gives the same tokens.
+
+@Q mcq 3
+Why do LLMs use tokens (pieces of words) instead of characters or whole words?
+@A Characters give a huge vocabulary; whole words give very long sequences
+@B Characters give a tiny vocabulary but very long sequences, and each symbol carries little meaning; whole words give a huge vocabulary and no entry for new words, names or typos; pieces of words are a moderate compromise (but the splitting rule must be learned)
+@C Tokens are always exactly one letter
+@D Tokens let the model see the letters directly
+@ANS B
+@EXP That is the lecture's comparison table. Example: "Neural networks are a type of machine learning model." becomes 10 tokens (·networks, ·are, …, "."), each with an ID.
+@WRONG A | Reversed.
+@WRONG C | Tokens are usually sub-words.
+@WRONG D | The model sees IDs, not letters.
+
+@Q mcq 3
+Why do LLMs often struggle to count the letters in a word, such as the r's in "strawberry"?
+@A Because they have no training data
+@B Because the model sees token IDs, not letters: the letters inside a token are not directly visible
+@C Because counting is not allowed by the transformer
+@D Because the softmax always picks the wrong number
+@ANS B
+@EXP Slide "The model sees IDs, not letters": spelling and letter-counting tasks are hard; long numbers are split into chunks, which makes arithmetic harder; context windows and usage limits count tokens, not words.
+@WRONG A | They are trained on huge amounts of text.
+@WRONG C | Nothing forbids counting; it is a consequence of tokenisation.
+@WRONG D | Not the reason.
+
+@Q mcq 2
+What is a token embedding?
+@A The token's ID number
+@B A learned vector (a row of a table of parameters) that represents the token; training adjusts it by gradient descent like any other weight
+@C The token's spelling
+@D A fixed random number that never changes
+@ANS B
+@EXP The ID selects a row of the embedding table, and that row is the vector the network uses. "A network needs a vector input, and a learned one is better than a fixed one." After training, tokens used in similar contexts have nearby vectors ("meaning as geometry").
+@WRONG A | The ID is just an index into the table.
+@WRONG C | The model never sees spelling.
+@WRONG D | Embeddings are learned.
+
+@Q mcq 4 fig=embed2d
+Using the 2-D embeddings network = (0.9, 0.8), model = (0.8, 0.9), car = (0.1, −0.9), truck = (0.2, −0.8), what are the dot products network·model and network·car?
+@A 1.44 and −0.63
+@B 1.70 and 0.10
+@C 0.72 and −0.72
+@D 1.44 and 0.74
+@ANS A
+@EXP network·model = 0.9 × 0.8 + 0.8 × 0.9 = 0.72 + 0.72 = 1.44 (large and positive: the vectors point the same way). network·car = 0.9 × 0.1 + 0.8 × (−0.9) = 0.09 − 0.72 = −0.63 (negative: roughly opposite). car·truck = 0.02 + 0.72 = 0.74. Attention uses this operation.
+@WRONG B | Adds the coordinates instead of multiplying them.
+@WRONG C | Uses only one dimension.
+@WRONG D | 0.74 is car·truck.
+
+@Q mcq 3
+Why does a transformer need position information?
+@A Because attention without it treats the tokens as an unordered set, so "dog bites man" and "man bites dog" would look the same
+@B Because embeddings are too short
+@C To count the number of tokens
+@D Position information is not needed
+@ANS A
+@EXP "Attention scores depend only on the vectors, and a token's vector is the same wherever it appears." Adding a position vector gives the same token a different input vector at a different position.
+@WRONG B | Unrelated to vector length.
+@WRONG C | Not its purpose.
+@WRONG D | The lecture says it is needed.
+
+@Q mcq 3
+The token embedding of "dog" is (0.8, 0.9, 0.1). The position vector for position 3 is (0.1, 0.3, 0.0). What vector enters the first transformer block for "dog" at position 3?
+@A (0.8, 0.9, 0.1)
+@B (0.9, 1.2, 0.1)
+@C (0.08, 0.27, 0.0)
+@D (0.7, 0.6, 0.1)
+@ANS B
+@EXP Input = token embedding + position vector = (0.8 + 0.1, 0.9 + 0.3, 0.1 + 0.0) = (0.9, 1.2, 0.1). The slide's position-1 example gives (0.8, 1.0, 0.1): same token, different position, different input.
+@WRONG A | Position not added.
+@WRONG C | Multiplied instead of added.
+@WRONG D | Subtracted instead of added.
+
+@Q mcq 4 fig=pipeline
+The diagram shows the lecture's LLM pipeline with one step hidden. Which step is missing?
+@A Softmax
+@B Position (adding position information to the embeddings)
+@C Pooling
+@D Tokenisation
+@ANS B
+@EXP The full pipeline: tokenisation → embedding → position → transformer blocks → probabilities → next token, repeated in a loop.
+@WRONG A | Softmax produces the probabilities, near the end.
+@WRONG C | Pooling is a CNN operation (Week 9).
+@WRONG D | Tokenisation is the first box, already shown.
+
+@Q mcq 2
+What does self-attention do?
+@A It deletes unimportant words from the input
+@B It relates every token in the sequence to every other token, so each token can pull in information from the tokens that help interpret it
+@C It translates text into images
+@D It counts how often each word appears
+@ANS B
+@EXP "For each word: which words help understand the current word? Compare the word with each word in the sequence." Example: interpreting "model" in "Neural networks are a type of machine learning model" draws on "machine" and "learning". Real models do this in many layers and heads, processing all positions at once.
+@WRONG A | Nothing is deleted; information is weighted.
+@WRONG C | Not what attention does.
+@WRONG D | That is a bag-of-words count.
+
+@Q mcq 3
+How does the lecture link Week 10 to Week 8's softmax?
+@A An LLM has nothing to do with classification
+@B An LLM is a classifier over its vocabulary: the same softmax as the cat/dog network, but with one class per token (tens of thousands to a few hundred thousand classes)
+@C Softmax is used only for images
+@D An LLM uses a step function instead of softmax
+@ANS B
+@EXP "Same softmax. An LLM is a classifier over its vocabulary." Week 8: 2 classes (cat 0.73, dog 0.27). Week 10: machine 0.50, model 0.25, artificial 0.25, … 50,000 more.
+@WRONG A | Next-token prediction is classification.
+@WRONG C | Softmax is used for any multi-class output.
+@WRONG D | Step functions were for the perceptron.
+
+@Q mcq 3
+How does an LLM learn to predict the next token during pre-training?
+@A Humans label every sentence by hand
+@B Predict a probability for every possible next token → compare with the token that actually came next (loss) → backpropagation and gradient descent adjust the weights → repeat over huge amounts of text; the next token itself is the label
+@C It memorises a database of question–answer pairs
+@D It is programmed with grammar rules
+@ANS B
+@EXP "Same ideas as Week 8. What changes is the scale, the data and the architecture." No hand labelling is needed because the text supplies its own targets.
+@WRONG A | No hand labelling in pre-training.
+@WRONG C | Knowledge lives in the weights, not a Q&amp;A database.
+@WRONG D | Nothing is hand-coded.
+
+@Q mcq 3
+Which order and description of LLM training stages matches the lecture?
+@A Preference tuning (huge text) → pre-training (instruction pairs) → instruction tuning (comparisons)
+@B Pre-training (huge text, next-token prediction: language and world knowledge) → instruction tuning (instruction → good-response pairs, supervised: the format of following instructions) → preference tuning (comparisons between responses, e.g. RLHF: what people prefer to read)
+@C Only pre-training is ever used
+@D Instruction tuning first, with no pre-training
+@ANS B
+@EXP The last two stages are forms of fine-tuning. "Pre-training gives broad knowledge of language; fine-tuning and alignment turn it into an assistant." Details vary between models and are often not published.
+@WRONG A | The order and data are scrambled.
+@WRONG C | Assistants also need fine-tuning.
+@WRONG D | Pre-training comes first.
+
+@Q mcq 2
+Translating "I am a student" into Spanish with a transformer, how is the output produced at inference?
+@A All words are produced at once in random order
+@B One token at a time: from &lt;Start&gt; it predicts "Soy", then from "&lt;Start&gt; Soy" it predicts "un", then "estudiante", feeding each output back in
+@C It looks the sentence up in a dictionary
+@D The encoder outputs the whole Spanish sentence without a decoder
+@ANS B
+@EXP The decoder is autoregressive: each new token is conditioned on the input plus everything generated so far.
+@WRONG A | Generation is sequential.
+@WRONG C | It is generated, not looked up.
+@WRONG D | The decoder produces the output tokens.
+
+@Q mcq 3
+What is transfer learning, as described in the lecture?
+@A Training every model from scratch for each new task
+@B Reusing a base model trained on large data (e.g. GPT) and adapting it by continuing training on smaller, specific data (e.g. ChatGPT), for uses such as question answering, sentiment analysis, captioning and information extraction
+@C Copying data from one dataset to another
+@D Moving a model from GPU to CPU
+@ANS B
+@EXP "Do we always train the models from scratch?" No: large data → train base model → adapt with new data → new model.
+@WRONG A | Transfer learning avoids that.
+@WRONG C | It reuses a model, not data.
+@WRONG D | Unrelated.
+
+@Q mcq 3
+The lecture's example: in April 2023 ChatGPT wrote a confident but false biography of a Westminster lecturer. According to the lecture, why do LLMs produce such plausible but wrong answers?
+@A They are deliberately programmed to lie
+@B They are trained to continue text plausibly (a biography-shaped answer is a likely continuation, true or not); there is little text about rare facts, so style fills the gap; and nothing checks the answer against the world
+@C Because the internet has no information
+@D Because the softmax is broken
+@ANS B
+@EXP These are the three reasons on the slide "Why plausible but wrong?". This is called hallucination. "Every answer is sampled from a distribution: fluent is not the same as true. Verify."
+@WRONG A | There is no intent to deceive.
+@WRONG C | The problem is thin data on rare facts and no checking, not an empty internet.
+@WRONG D | Softmax works as designed.
+@LINK Hallucination (AI) | https://en.wikipedia.org/wiki/Hallucination_(artificial_intelligence)
+
+@Q mcq 2
+What is "grounding" an LLM's answer?
+@A Retraining the model every day
+@B Letting it look things up: search or retrieve documents, add them to the context, have the model write an answer with sources, and then open the sources yourself
+@C Reducing the temperature to zero
+@D Asking the same question twice
+@ANS B
+@EXP The lecture showed that after web search was added (November 2024) the same biography question got a sourced answer. You should still check the sources.
+@WRONG A | Grounding uses retrieval at answer time, not retraining.
+@WRONG C | Lower randomness does not add facts.
+@WRONG D | Repetition does not verify anything.
+
+@Q tf 1
+Text you type into a chat is immediately added to the model's weights.
+@ANS False
+@EXP Myth. The weights are frozen after training. Your text affects the conversation only through the context ("earlier text in the chat changes later answers" is reality). Whether a provider later uses chats for training depends on the provider, plan and settings (a privacy point).
+
+@Q tf 1
+Asking an LLM for sources guarantees that the sources are real.
+@ANS False
+@EXP Myth. A model can generate citations that look plausible but do not exist, for the same reason it hallucinates facts. Check: find a primary source, find a second independent source, check the date, ask whether the model could know this at all, and record who is accountable for the claim.
+
+@Q tf 1
+A confident, fluent answer from an LLM is more likely to be correct.
+@ANS False
+@EXP Myth. Fluency comes from learning the style of text; it is not evidence of truth. "Fluent output invites trust it has not earned" (over-reliance risk).
+
+@Q tf 1
+Earlier text in the same chat can change the model's later answers.
+@ANS True
+@EXP Reality. The whole conversation so far is the context the next tokens are conditioned on. This is also why the lecture advises opening a new chat instead of mixing topics.
+
+@Q mcq 3
+Match the limitation to its cause. "Preference training can reward agreeing with the user over correcting them." Which limitation is this?
+@A Knowledge cut-off
+@B Sycophancy
+@C Context limits
+@D Prompt sensitivity
+@ANS B
+@EXP "Limitations are consequences of the mechanism, not bugs." Knowledge cut-off: weights frozen after training. Bias: learned from data statistics. Prompt sensitivity: different wording gives different tokens and different conditioning. Context limits: finite window; details in the middle of long inputs are used less reliably. Reasoning limits: fixed computation per token. Sycophancy: preference training rewards agreement.
+@WRONG A | Cut-off is about frozen weights and recent events.
+@WRONG C | Context limits are about window size.
+@WRONG D | Prompt sensitivity is about wording.
+
+@Q mcq 2
+Why does an LLM without tools not know about events after its training?
+@A Its weights are frozen after training, so later events are unknown unless a tool supplies them (knowledge cut-off)
+@B It forgets information after a week
+@C It deletes old data automatically
+@D It only reads the first page of each document
+@ANS A
+@EXP Knowledge cut-off is a direct consequence of training once and then freezing the weights. Grounding with search tools is the fix.
+@WRONG B | Weights do not decay.
+@WRONG C | Nothing is deleted.
+@WRONG D | Not a real mechanism.
+
+@Q mcq 2
+Which is one of the prompt-engineering mistakes the lecture tells you to avoid?
+@A Opening a new chat for a new topic
+@B Mixing topics in one chat session, putting too many instructions in a single prompt, or giving no context
+@C Giving context such as "I am studying computer science and…"
+@D Asking one instruction after another
+@ANS B
+@EXP The slide's three mistakes and fixes: mix topics → open a new session; too many instructions → one after the other; no context → add information. Understanding how the network uses its input tells you what a good or bad input is.
+@WRONG A | That is the recommended fix.
+@WRONG C | Recommended.
+@WRONG D | Recommended.
+
+@Q mcq 2
+Which list matches the "Risks to keep in view" slide?
+@A Bias, privacy, copyright, academic integrity, energy, over-reliance
+@B Speed, colour, font, layout
+@C Overfitting, underfitting, dropout
+@D Minimax, alpha–beta, expectiminimax
+@ANS A
+@EXP Bias (from data and design choices); privacy (storage and training use vary by provider, plan and settings); copyright (contested, differs by jurisdiction); academic integrity (follow the university's GenAI guidance); energy (estimates vary widely; state the uncertainty); over-reliance (fluent output invites unearned trust).
+@WRONG B | Not risks from the lecture.
+@WRONG C | Those are training concepts (Week 8).
+@WRONG D | Those are game algorithms (Week 4).
+
+@Q mcq 2
+Which paper by Timnit Gebru and colleagues does the lecture cite on the risks of very large language models?
+@A "Attention Is All You Need"
+@B "On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?"
+@C "Computing Machinery and Intelligence"
+@D "Deep Residual Learning for Image Recognition"
+@ANS B
+@EXP Bender, Gebru et al. (2021). Gebru left Google after this paper. Earlier, Buolamwini and Gebru (2018) showed facial recognition is less accurate for people of colour, especially women. The lecture also asks why we can't just look at the data and remove the bias: the datasets are huge and bias is embedded in them.
+@WRONG A | The 2017 transformer paper (Vaswani et al.).
+@WRONG C | Turing (1950).
+@WRONG D | ResNet (He et al., 2015).
+@LINK Stochastic Parrots paper (ACM) | https://dl.acm.org/doi/10.1145/3442188.3445922
+
+@Q mcq 2
+"Humans and AI synergistically combine their respective capabilities to accomplish shared goals." What does the lecture call this?
+@A Transfer learning
+@B Human–AI teaming (HAIT)
+@C Reinforcement learning from human feedback
+@D Grounding
+@ANS B
+@EXP Berretta et al. (Frontiers in AI, 2023): a socio-technical view of AI as a team member, not just a tool.
+@WRONG A | Transfer learning reuses a trained model.
+@WRONG C | RLHF is a training stage.
+@WRONG D | Grounding adds retrieved documents.
+
+@Q tf 1
+A GAN is trained until the discriminator can no longer distinguish generated (fake) images from real ones.
+@ANS True
+@EXP Slide: "Train until the discriminator cannot distinguish between fake and real." At that point the generator produces data with the same statistics as the training set.
+
+@Q mcq 3
+A user asks an image generator for "the King of England holding a cup of coffee while cycling in London" and for the same picture of a named private individual. Which concern does the lecture's example raise most directly?
+@A Overfitting
+@B Ethical and legal issues: realistic images of real people (deepfakes, consent, misinformation, privacy)
+@C The vanishing gradient problem
+@D Tokenisation errors
+@ANS B
+@EXP The lecture's exercise ("Comments?") shows that tools treat public figures and private individuals differently, and raises how convincing fakes ("Human or AI?") can spread misinformation and harm people.
+@WRONG A | A training issue, not this concern.
+@WRONG C | A training issue.
+@WRONG D | Not the issue.

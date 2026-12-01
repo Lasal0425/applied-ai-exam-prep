@@ -1,0 +1,309 @@
+@WEEK w1 | Week 1 · Introduction and history of AI | Lecture 1 (Dr Artie Basukoski), Tutorial 2, AIMA Chapter 1
+@KEY <b>Definitions.</b> John McCarthy coined "Artificial Intelligence" in 1955: "the science and engineering of making intelligent machines". Chris Manning: intelligence is "the ability to learn and perform suitable techniques to solve problems and achieve goals, appropriate to the context, in an uncertain, ever-varying world".
+@KEY <b>Tom Mitchell (1997).</b> A program learns from experience <i>E</i> with respect to tasks <i>T</i> and performance measure <i>P</i> if its performance at <i>T</i>, measured by <i>P</i>, improves with <i>E</i>.
+@KEY <b>Timeline.</b> 1943 McCulloch &amp; Pitts (Boolean circuit model of the brain) · 1950 Turing, "Computing Machinery and Intelligence" · 1950s Samuel's checkers, Newell &amp; Simon's Logic Theorist, Gelernter's Geometry Engine · 1956 Dartmouth meeting adopts the name "AI" · 1965 Robinson's complete algorithm for logical reasoning (resolution) · 1969–79 early knowledge-based systems · 1980–88 expert-systems boom · 1988–93 bust = "AI Winter" · 1990–2012 statistical approaches, probability, agents and learning · 2012– big data, big compute, neural networks.
+@KEY <b>Broad overview</b> of AI on the slide: Symbolic, Stochastic and LLMs. Symbolic = explicit rules and logic (expert systems, Prolog). Stochastic = probability and learning from data (Bayesian networks, neural networks).
+@KEY <b>Areas of AI</b> (slide "What is AI really"): problem solving &amp; search; knowledge representation &amp; reasoning; machine learning; NLP; robotics &amp; perception; planning &amp; decision making (MDPs, game theory); uncertainty &amp; probabilistic models (Bayesian networks, Markov models); AI ethics &amp; safety; AI philosophy (strong vs weak AI, AGI).
+@KEY <b>Why AI is advancing now:</b> mostly more compute and "big data"; many techniques are not new. Concerns: responsibility, jobs, singularity, consciousness, bias in data, privacy. Benefits: insight, 24/7 work, copy/paste knowledge, "bicycles for the mind".
+@KEY <b>Module.</b> Coursework 50% (research, implement and evaluate an AI application) + in-class test 50% (90 minutes, Week 12, up to Week 11). Main text: Russell &amp; Norvig, <i>AI: A Modern Approach</i>; code at github.com/aimacode.
+@READ History of AI (Wikipedia) | https://en.wikipedia.org/wiki/History_of_artificial_intelligence
+@READ Stanford HAI: AI definitions (from the slide) | https://hai.stanford.edu/sites/default/files/2020-09/AI-Definitions-HAI.pdf
+@READ CS50 AI full course (video) | https://www.youtube.com/watch?v=5NgNicANyqM
+@READ AIMA book site | https://aima.cs.berkeley.edu/
+
+@Q mcq 2
+Which program was an early AI demonstration of logical reasoning (the Polleverywhere question in Lecture 1)?
+@A ELIZA
+@B Logic Theorist
+@C General Problem Solver
+@D Expert systems
+@ANS B
+@EXP The Logic Theorist (Newell and Simon, with Shaw, 1955–56) proved theorems from Whitehead and Russell's <i>Principia Mathematica</i>. It is usually called the first AI program and the first demonstration of automated logical reasoning. The lecture timeline lists it among the 1950s programs.
+@WRONG A | ELIZA (Weizenbaum, 1966) was a chatbot that matched patterns in text. It did no logical reasoning.
+@WRONG C | The General Problem Solver (1957–59) came after the Logic Theorist and used means–ends analysis to solve general problems, so it was not the early demonstration the question asks for.
+@WRONG D | Expert systems are a 1970s–80s technology (the knowledge-based era), not an early demonstration.
+@LINK Logic Theorist | https://en.wikipedia.org/wiki/Logic_Theorist
+
+@Q tf 1
+The term "Artificial Intelligence" was coined by Alan Turing in his 1950 paper "Computing Machinery and Intelligence".
+@ANS False
+@EXP The term was coined by John McCarthy, who defined it as "the science and engineering of making intelligent machines" (slide wording). Turing's 1950 paper asked whether machines can think and proposed the imitation game; it did not name the field. McCarthy used the term in the 1955 proposal for the 1956 Dartmouth meeting. The definition was left open on purpose to encourage exploration, which the lecture says had both good and bad effects (see the Lighthill report).
+@LINK Dartmouth workshop | https://en.wikipedia.org/wiki/Dartmouth_workshop
+
+@Q mcq 2 keep
+In which year did the Dartmouth meeting adopt the name "Artificial Intelligence"?
+@A 1943
+@B 1950
+@C 1956
+@D 1965
+@ANS C
+@EXP The 1956 Dartmouth summer workshop is treated as the founding event of AI as a field. The name was adopted there.
+@WRONG A | 1943 is McCulloch &amp; Pitts' Boolean circuit model of the brain.
+@WRONG B | 1950 is Turing's paper "Computing Machinery and Intelligence".
+@WRONG D | 1965 is Robinson's complete algorithm for logical reasoning (resolution).
+
+@Q mcq 2
+What was McCulloch and Pitts' 1943 contribution, according to the lecture timeline?
+@A A Boolean circuit model of the brain
+@B A complete algorithm for logical reasoning
+@C The paper "Computing Machinery and Intelligence"
+@D The first program that learned to play checkers
+@ANS A
+@EXP McCulloch &amp; Pitts modelled neurons as simple on/off (Boolean) threshold units. This is the ancestor of the perceptron (Week 8) and of today's neural networks.
+@WRONG B | That is Robinson, 1965 (resolution).
+@WRONG C | That is Alan Turing, 1950.
+@WRONG D | That is Arthur Samuel's checkers program in the 1950s.
+
+@Q tf 1
+In the lecture timeline, the "AI Winter" (1988–93) followed the collapse of the expert-systems industry.
+@ANS True
+@EXP The slide reads: 1980–88 expert systems industry booms; 1988–93 expert systems industry busts, the "AI Winter". Expert systems were costly to build and maintain, brittle outside their narrow domain, and failed to deliver what had been promised, so funding and interest fell.
+@LINK AI winter | https://en.wikipedia.org/wiki/AI_winter
+
+@Q mcq 3
+Which sequence puts the eras of AI from the lecture in the correct order?
+@A Knowledge-based approaches → Early days → Statistical approaches → Big data and neural networks
+@B Early days → Excitement (early programs) → Knowledge-based approaches → Statistical approaches → Big data, big compute, neural networks
+@C Early days → Statistical approaches → Knowledge-based approaches → Big data and neural networks
+@D Excitement (early programs) → Big data and neural networks → Knowledge-based approaches → Statistical approaches
+@ANS B
+@EXP 1940–50 early days; 1950–70 excitement ("Look, Ma, no hands!"); 1970–90 knowledge-based approaches (expert systems, then the AI Winter); 1990–2012 statistical approaches and subfield expertise; 2012 onward big data, big compute and neural networks.
+@WRONG A | Knowledge-based systems came after the early days, not before.
+@WRONG C | Statistical approaches (1990–2012) came after the knowledge-based era (1970–90).
+@WRONG D | Neural networks at scale (2012–) are the latest era, not the second.
+
+@Q mcq 2
+What did Robinson contribute in 1965?
+@A The first neural network trained by backpropagation
+@B A complete algorithm for logical reasoning
+@C The minimax algorithm for games
+@D The first expert system
+@ANS B
+@EXP J. A. Robinson's resolution principle (1965) is a complete inference rule for first-order logic. It is the basis of the resolution method you use in Week 5 and of Prolog's reasoning.
+@WRONG A | Backpropagation was popularised in 1986 (Rumelhart, Hinton and Williams; see Week 9).
+@WRONG C | Minimax goes back to von Neumann (1928/1944) and Zermelo (1912), as the Week 4 slides say.
+@WRONG D | Early expert systems such as DENDRAL and MYCIN date from 1965–75 and are knowledge-based systems, not Robinson's work.
+@LINK Resolution (logic) | https://en.wikipedia.org/wiki/Resolution_(logic)
+
+@Q tf 1
+According to Tom Mitchell, a program learns from experience E with respect to tasks T and performance measure P if its performance at tasks in T, as measured by P, improves with experience E.
+@ANS True
+@EXP This is Mitchell's definition (1997), quoted in both Lecture 1 and the Week 7 machine-learning lecture. You must be able to name T, E and P for an example.
+
+@Q mcq 3
+A spam filter learns by watching you mark emails as spam or not spam. Using Mitchell's definition, what is the experience E?
+@A Classifying emails as spam or not spam
+@B The fraction of emails correctly classified
+@C Watching you label emails as spam or not spam
+@D The number of emails in your inbox
+@ANS C
+@EXP E is what the program learns from: the labelled examples it gets by watching you mark emails. T is the task (classifying emails). P is how performance is measured (e.g. the fraction classified correctly). In the Week 7 Iris example: T = predict species, E = 150 labelled flowers, P = accuracy on unseen flowers.
+@WRONG A | That is the task T.
+@WRONG B | That is the performance measure P.
+@WRONG D | The inbox size is not experience; the program learns from the labels, not the count.
+
+@Q tf 1
+The lecture argues that AI's recent success comes mainly from brand-new algorithms invented after 2012, not from more computing power or data.
+@ANS False
+@EXP The lecture says the reverse. Slide "Golden age or another AI winter?": "Most of the success can be attributed to advancement of computational capability and availability of 'big data', i.e. we've had these techniques for a while now." Neural networks and backpropagation, for example, date from the 1940s–80s.
+
+@Q mcq 2
+What did Alan Turing's 1950 paper "Computing Machinery and Intelligence" propose?
+@A The imitation game (the Turing test) as a way to decide whether a machine can think
+@B A Boolean circuit model of the neuron
+@C The resolution method for theorem proving
+@D The first chess program to beat a world champion
+@ANS A
+@EXP Turing replaced "Can machines think?" with a behavioural test: can a machine hold a conversation that an interrogator cannot tell apart from a human's? AIMA Chapter 1 presents this as the "acting humanly" approach to AI.
+@WRONG B | That is McCulloch and Pitts (1943).
+@WRONG C | That is Robinson (1965).
+@WRONG D | Deep Blue beat Kasparov in 1997. Turing did write an early chess program on paper (1951), but it beat no champion.
+@LINK Turing test | https://en.wikipedia.org/wiki/Turing_test
+
+@Q mcq 3
+Which of the following is NOT one of the stated aims of the Applied AI module?
+@A Understand the fundamental concepts, issues and techniques of AI
+@B Implement and use AI techniques across a broad range of AI sub-fields
+@C Evaluate when and under what conditions it is appropriate to use each AI technique
+@D Design and build specialised AI hardware accelerators
+@ANS D
+@EXP The aims on the slide are: understand fundamental concepts, issues and techniques; implement and use AI techniques across a broad range of sub-fields; evaluate when each technique is appropriate; understand the historical background. The overall aim is "to give the student the background knowledge and practical skills to use and evaluate AI techniques over a range of problem domains".
+@WRONG A | Listed aim.
+@WRONG B | Listed aim.
+@WRONG C | Listed aim.
+
+@Q mcq 2
+Which statement about the Applied AI in-class test is correct?
+@A It is worth 30% and covers only Weeks 1–5
+@B It is worth 50%, lasts 90 minutes, is taken in person in Week 12 and covers topics up to Week 11
+@C It is a take-home essay submitted in January
+@D It is worth 50% and is a coding exercise in Jupyter
+@ANS B
+@EXP Assessment slide: coursework 50% (research, implement and evaluate an AI application, due in January) and in-class test 50% (Blackboard, Week 12 in your seminar, attend in person or seek an MC, multiple choice and short answer, all topics up to Week 11, 90 minutes). The qualifying mark for each is 30.
+@WRONG A | 30 is the qualifying (minimum) mark, not the weight, and the test covers up to Week 11.
+@WRONG C | That describes neither component; the coursework is the January submission and it is a notebook, not an essay.
+@WRONG D | The test is multiple choice and short answer; the coding happens in the coursework.
+
+@Q mcq 2
+Under which area of AI does the lecture list Markov decision processes and game theory?
+@A Knowledge representation and reasoning
+@B Planning and decision making
+@C Natural language processing
+@D Robotics and perception
+@ANS B
+@EXP Slide "What is AI really": Planning and decision making covers classical and hierarchical planning, Markov decision processes and game theory, with applications in scheduling, logistics and strategic planning.
+@WRONG A | KR&amp;R lists logic, ontologies, semantic networks and probabilistic reasoning.
+@WRONG C | NLP lists parsing, machine translation, speech recognition and sentiment analysis.
+@WRONG D | Robotics lists computer vision, motion planning, sensor integration and control theory.
+
+@Q mcq 2
+According to the lecture, which techniques belong to "Uncertainty and probabilistic models"?
+@A Bayesian networks, Markov models and decision theory
+@B Parsing and machine translation
+@C Uninformed search and constraint satisfaction
+@D Ontologies and semantic networks
+@ANS A
+@EXP Uncertainty and probabilistic models: Bayesian networks, Markov models, decision theory; applications are diagnostics, risk assessment and predictive maintenance.
+@WRONG B | These are NLP techniques.
+@WRONG C | These are problem solving and search techniques.
+@WRONG D | These are knowledge representation techniques (Week 5 also lists them).
+
+@Q mcq 3
+Tutorial 2 asks for an example of a symbolic AI system. Which is the best example?
+@A A rule-based medical expert system using IF–THEN rules written by doctors
+@B A convolutional neural network trained on millions of labelled photos
+@C A Bayesian spam filter that estimates word probabilities from data
+@D K-means clustering of customers
+@ANS A
+@EXP Symbolic AI represents knowledge explicitly with symbols, rules and logic, and reasons by manipulating them (expert systems such as MYCIN, Prolog programs, logic theorem provers). Stochastic or statistical AI learns probabilities or numerical parameters from data.
+@WRONG B | A CNN learns numerical weights from data, so it is stochastic/statistical (sub-symbolic).
+@WRONG C | A Bayesian filter is probabilistic, so it is stochastic AI.
+@WRONG D | K-means is a statistical machine-learning method, not symbolic.
+
+@Q tf 1
+The Lighthill report was an enthusiastic review of AI research that led to a large increase in AI funding in the UK.
+@ANS False
+@EXP The opposite: it was critical, and its conclusions contributed to cuts in AI funding (an early AI winter). The lecture mentions the Lighthill report next to the "purposely open definition" of AI. The 1973 report for the UK Science Research Council argued that AI had failed to deliver on its grand promises (combinatorial explosion in real problems), which led to large cuts in UK AI funding in the 1970s.
+@LINK Lighthill report | https://en.wikipedia.org/wiki/Lighthill_report
+
+@Q tf 1
+In April 2023 Google merged Google Brain and DeepMind into a single unit called Google DeepMind.
+@ANS True
+@EXP From the "Recent developments" slides. Other companies to watch on the slide: OpenAI, Anthropic, Hugging Face, Tesla/xAI, Microsoft, Meta, Amazon, IBM.
+
+@Q mcq 2
+Which system reached superhuman level at chess, shogi and Go by learning through self-play?
+@A Deep Blue
+@B Chinook
+@C AlphaZero
+@D TD-Gammon
+@ANS C
+@EXP AlphaZero (DeepMind) learned chess, shogi and Go from the rules alone through self-play reinforcement learning combined with tree search. The lecture also mentions DeepMind's agents playing 57 Atari games at superhuman level and beating top StarCraft II players.
+@WRONG A | Deep Blue (1997) played only chess, using hand-built evaluation and massive search, not self-play learning.
+@WRONG B | Chinook played checkers, using search plus an endgame database.
+@WRONG D | TD-Gammon played backgammon (temporal-difference learning).
+
+@Q mcq 2
+"An AI recruiting tool favours men because it was trained on historic hiring data." Which concern from the lecture does this illustrate?
+@A The singularity
+@B Inherent bias in data
+@C Mind transfer
+@D Autonomous warfare
+@ANS B
+@EXP The slide "Issues and concerns" gives exactly this example: "Inherent bias in data? AI favours men for jobs due to historic training data." A model learns the patterns in its training data, including past discrimination. This returns in Week 10 (LLM bias, Gebru).
+@WRONG A | The singularity concerns AI overtaking human intelligence.
+@WRONG C | Mind transfer is about uploading minds, unrelated to hiring data.
+@WRONG D | Autonomous war is listed under benefits and risks of AI in conflict, not data bias.
+
+@Q tf 1
+The lecture presents AI code generators such as GitHub Copilot mainly as tools that make developers more productive, rather than as complete replacements for developers.
+@ANS True
+@EXP Slide "Natural language to code": "Used to help developers become more productive and efficient, rather than to replace them entirely." It also asks "Is software development just about code?" and lists the competition (Claude Code, OpenAI Codex, Copilot).
+
+@Q mcq 2
+Which industry and AI application pairing is NOT given in the lecture's "AI in industry" slide?
+@A Healthcare: computer vision for diagnosis
+@B Financial services: fraud detection and algorithmic trading
+@C Energy: monitoring and predicting demand
+@D Life sciences: algorithmic trading
+@ANS D
+@EXP The slide lists: healthcare (computer vision for diagnosis), services (chatbots, virtual bookings), energy (monitoring, predicting demand), financial services (fraud detection, algorithmic trading), life sciences (drug discovery, predicting disease spread), telecoms (network optimisation, predictive maintenance).
+@WRONG A | On the slide.
+@WRONG B | On the slide.
+@WRONG C | On the slide.
+
+@Q tf 1
+The lecture's "broad overview" diagram divides AI into three overlapping areas: Symbolic, Stochastic and LLMs.
+@ANS True
+@EXP Slide 7 shows those three labels. Tutorial 2 then asks you to define symbolic AI, stochastic AI and the AI winter, with one example system for each kind.
+
+@Q mcq 2
+"Strong vs weak AI" and "the future of AGI" belong to which area on the lecture's list?
+@A AI Ethics and Safety
+@B AI Philosophy and Future Directions
+@C Machine Learning
+@D Planning and Decision Making
+@ANS B
+@EXP AI Philosophy and Future Directions: philosophical implications, strong vs weak AI, the future of AGI. Weak AI = machines that act as if intelligent; strong AI = machines that actually think or are conscious.
+@WRONG A | Ethics and Safety covers fairness, transparency, accountability and regulation.
+@WRONG C | Machine learning covers supervised, unsupervised and reinforcement learning.
+@WRONG D | Planning covers scheduling, MDPs and game theory.
+
+@Q mcq 2
+Which group lists programs from the 1950s "excitement" period?
+@A Samuel's checkers program, Newell &amp; Simon's Logic Theorist, Gelernter's Geometry Engine
+@B MYCIN, XCON, DENDRAL
+@C AlexNet, ResNet, VGG
+@D ChatGPT, Gemini, Claude
+@ANS A
+@EXP The slide's 1950–70 era lists exactly these three early programs.
+@WRONG B | These are expert systems from the knowledge-based era (1970s–80s).
+@WRONG C | These are deep CNNs from 2012 onward (Week 9).
+@WRONG D | These are 2020s LLM assistants (Week 10).
+
+@Q tf 1
+Expert systems belong to the statistical, data-driven era of AI (1990–2012).
+@ANS False
+@EXP Expert systems are knowledge-based (symbolic): experts write rules by hand. They belong to 1970–90 (early development 1969–79, boom 1980–88). The statistical era that followed put probability, uncertainty and learning from data first.
+
+@Q mcq 2
+Which of these does the lecture list as a benefit of AI?
+@A Knowledge can be copied and pasted between systems, while humans need years to learn skills
+@B AI removes all bias from decisions
+@C AI cannot make mistakes, so no human oversight is needed
+@D AI guarantees that no jobs are lost
+@ANS A
+@EXP Benefits slide: greater insight into complex problems; jobs humans cannot do, 24/7 efficiency; "copy/paste knowledge, transfer of skills – humans need years"; aiding engineering and creativity ("bicycles for the mind").
+@WRONG B | The lecture lists bias as a concern, not something AI removes.
+@WRONG C | AI makes mistakes (see hallucinations in Week 10); oversight remains needed.
+@WRONG D | Job loss is listed as a concern.
+
+@Q tf 1
+Chris Manning (Stanford) defines intelligence as "the ability to learn and perform suitable techniques to solve problems and achieve goals, appropriate to the context, in an uncertain, ever-varying world".
+@ANS True
+@EXP This is the first definition on the "What is Artificial Intelligence?" slide. Note its key ideas: learning, goals, context and uncertainty. They come back as the agent and environment ideas of Week 3.
+
+@Q mcq 2
+Which topic does the lecture schedule assign to Week 9?
+@A Reinforcement learning
+@B Computer vision / deep learning
+@C Knowledge representation and planning
+@D Large language models
+@ANS B
+@EXP Schedule: 1 Introduction; 2 Search; 3 Adversarial games; 4 Agents and environments; 5 Knowledge representation and planning; 6 Engagement week; 7 Machine learning; 8 Neural networks; 9 Computer vision / deep learning; 10 LLMs; 11 Reinforcement learning; 12 Revision.
+@WRONG A | Week 11.
+@WRONG C | Week 5.
+@WRONG D | Week 10.
+
+@Q mcq 2
+In the knowledge-based era, what was the main idea behind expert systems?
+@A Learn weights automatically from millions of examples
+@B Capture a human expert's knowledge as explicit rules and reason with them
+@C Search a game tree using minimax
+@D Generate text one token at a time
+@ANS B
+@EXP Expert systems store domain knowledge as IF–THEN production rules (Week 5 "rule-based representation") plus an inference engine that chains through the rules (forward or backward chaining).
+@WRONG A | That describes machine learning or deep learning.
+@WRONG C | That is adversarial search (Week 4).
+@WRONG D | That is how LLMs work (Week 10).
+@LINK Expert system | https://en.wikipedia.org/wiki/Expert_system

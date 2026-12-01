@@ -1,0 +1,437 @@
+@WEEK w2 | Week 2 · Search (uninformed and informed) | Lecture "Search" (Dr Artie Basukoski), Tutorial Week 3 Search, AIMA Chapter 3
+@KEY <b>Tree search:</b> start from the initial state, repeatedly choose a leaf (fringe) node by the strategy, goal-test it, otherwise expand it. A <b>state</b> is a configuration of the world; a <b>node</b> is a data structure in the search tree holding the state, parent, action, depth and path cost g(n). States have no parents or path costs.
+@KEY <b>Evaluate a strategy on four things:</b> completeness (always finds a solution if one exists), time complexity (nodes generated), space complexity (max nodes in memory), optimality (finds the least-cost solution). b = branching factor, d = depth of shallowest solution, m = maximum depth, l = depth limit, C* = optimal cost.
+@KEY <b>BFS:</b> FIFO fringe; complete (finite b); time and space O(b<sup>d+1</sup>) on the slide (keeps every node, so memory is the big problem); optimal when every step costs 1. <b>DFS:</b> LIFO fringe; not complete (infinite depth, loops); time O(b<sup>m</sup>); space O(bm), linear; not optimal.
+@KEY <b>Depth-limited search:</b> DFS that treats depth l as a dead end; complete only if l ≥ d; not optimal. <b>Iterative deepening:</b> DLS with l = 0, 1, 2, …; complete, optimal for unit costs, time O(b<sup>d</sup>), space O(bd). Little extra time, because most nodes are on the bottom level. <b>Uniform-cost search:</b> expands lowest g(n); complete and optimal.
+@KEY <b>Graph search</b> keeps a closed set of expanded states. Missing repeated states "can turn a linear problem into an exponential one".
+@KEY <b>Best-first search</b> expands the most desirable node by an evaluation function. <b>Greedy:</b> f(n) = h(n); not complete (Iasi→Neamt→Iasi loop), not optimal, O(b<sup>m</sup>). <b>A*:</b> f(n) = g(n) + h(n); complete and optimal when h is <b>admissible</b> (never overestimates: h(n) ≤ h*(n), h ≥ 0, h(goal) = 0); also optimally efficient. It expands all nodes with f &lt; C*, some with f = C*, none with f &gt; C*.
+@KEY <b>Slide inconsistency to know about:</b> the straight-line distance table says Fagaras = 178 and Pitesti = 98, but one A* slide writes Pitesti as 417 = 317 + 100. This bank uses the table values throughout (Pitesti h = 98). Use the table values in the exam unless a question gives you different numbers.
+@READ MIT 6.034: DFS, hill climbing, beam (video) | https://www.youtube.com/watch?v=j1H3jAAGlEA
+@READ MIT 6.034: branch and bound, A* (video) | https://www.youtube.com/watch?v=gGQ-vAmdAOI
+@READ CS50 AI lecture 0: Search (video) | https://www.youtube.com/watch?v=D5aJNFWsWew
+@READ PathFinding.js visualiser (try BFS, DFS, greedy, A*) | https://qiao.github.io/PathFinding.js/visual/
+@READ Big-O cheat sheet (from the slide) | https://www.bigocheatsheet.com/
+
+@Q tf 1
+In tree search, a "state" and a "node" are the same thing.
+@ANS False
+@EXP A state is a (representation of a) physical configuration. A node is a data structure in the search tree that contains a state plus its parent, the action that produced it, its depth and its path cost g(n). The lecture: "States do not have parents, children, depth, or path cost!" Several nodes can contain the same state (repeated states).
+
+@Q mcq 2
+How is the fringe (frontier) of breadth-first search implemented?
+@A As a LIFO stack: new successors go at the front
+@B As a FIFO queue: new successors go at the end
+@C As a priority queue ordered by h(n)
+@D As a priority queue ordered by g(n) + h(n)
+@ANS B
+@EXP BFS expands the shallowest unexpanded node, so nodes leave in the order they arrived: first in, first out. The slides show the fringe growing as [A] → [B,C] → [C,D,E] → [D,E,F,G].
+@WRONG A | A LIFO stack gives depth-first search.
+@WRONG C | Ordering by h(n) is greedy best-first search.
+@WRONG D | Ordering by g + h is A*.
+
+@Q mcq 3 fig=tree15
+Breadth-first search is run on the tree above (children are generated left to right). In what order are the first nine nodes expanded?
+@A A, B, D, H, I, E, J, K, C
+@B A, B, C, D, E, F, G, H, I
+@C A, C, G, O, N, F, M, L, B
+@D A, B, C, D, H, I, E, J, K
+@ANS B
+@EXP BFS goes level by level: depth 0 (A), depth 1 (B, C), depth 2 (D, E, F, G), then depth 3 from the left (H, I, …).
+@WRONG A | This is the depth-first order.
+@WRONG C | This is depth-first order with children taken right to left.
+@WRONG D | This mixes the orders: after D it jumps into depth 3 before finishing depth 2 (E, F, G).
+
+@Q mcq 3 fig=tree15
+Depth-first search is run on the same tree (children pushed so that the leftmost child is expanded first). Which order of expansion is correct?
+@A A, B, C, D, E, F, G, H, I, J, K, L, M, N, O
+@B A, B, D, H, I, E, J, K, C, F, L, M, G, N, O
+@C A, B, D, E, H, I, J, K, C, F, G, L, M, N, O
+@D A, C, G, O, N, F, M, L, B, E, K, J, D, I, H
+@ANS B
+@EXP DFS always expands the deepest unexpanded node. It goes A → B → D → H, backs up to I, then to E → J → K, and only then crosses to C's subtree (F, L, M, G, N, O). This matches the slide sequence of fringes [B,C] → [D,E,C] → [H,I,E,C] → [I,E,C] → [E,C].
+@WRONG A | This is breadth-first order.
+@WRONG C | After D it must go down to H and I before E, because H and I are deeper.
+@WRONG D | This is DFS that explores right children first, not the left-first convention used here.
+
+@Q mcq 3 fig=tree15
+Using DFS on this tree, the slides show the fringe as [B,C] → [D,E,C] → [H,I,E,C] → [I,E,C] → [E,C]. What is the fringe after the next node is expanded?
+@A [J, K, C]
+@B [C, J, K]
+@C [F, G]
+@D [K, C]
+@ANS A
+@EXP The next node removed from the front of the LIFO fringe is E. Its children J and K are put at the front, giving [J, K, C]. This is the slide's "What is next??" question.
+@WRONG B | Putting successors at the end is FIFO, which is BFS.
+@WRONG C | C has not been expanded yet; its children F and G cannot be on the fringe.
+@WRONG D | Both of E's children (J and K) are added, not only K.
+
+@Q mcq 4 fig=tree15_goalK
+The goal is node K. Children are generated left to right, and a node is goal-tested when it is selected for expansion. How many nodes does DFS select (including K) before it finds the goal, and how many does BFS select?
+@A DFS 8, BFS 11
+@B DFS 11, BFS 8
+@C DFS 8, BFS 8
+@D DFS 5, BFS 11
+@ANS A
+@EXP DFS: A, B, D, H, I, E, J, K = 8 nodes. BFS: A, B, C, D, E, F, G, H, I, J, K = 11 nodes. Here the goal is deep and on the left, which suits DFS. The slide notes that DFS "may be much faster than breadth-first" when solutions are dense.
+@WRONG B | The numbers are swapped.
+@WRONG C | BFS must finish all of depth 2 (D–G) and H, I, J before it reaches K.
+@WRONG D | DFS must visit H, I and J before K; five nodes is not enough.
+
+@Q mcq 4 fig=tree15_goalK
+Iterative deepening search looks for goal K on the same tree. Counting every node selected in every iteration (repeats included), how many node selections are made before K is found?
+@A 8
+@B 11
+@C 19
+@D 26
+@ANS C
+@EXP Limit 0: A (1). Limit 1: A, B, C (3). Limit 2: A, B, D, E, C, F, G (7). Limit 3: A, B, D, H, I, E, J, K (8, then stop). Total 1 + 3 + 7 + 8 = 19. The repeated work is small because most of a tree's nodes are on its deepest level, which is why IDS costs "not much more time" than BFS.
+@WRONG A | 8 is only the final iteration (the same as a single DFS run).
+@WRONG B | 11 is what BFS selects.
+@WRONG D | 26 is what you get by running every iteration to completion: 1 + 3 + 7 + 15.
+
+@Q mcq 3
+What are the properties of depth-first search, as given in the lecture?
+@A Complete: yes; Time O(b<sup>d</sup>); Space O(b<sup>d</sup>); Optimal: yes
+@B Complete: no; Time O(b<sup>m</sup>); Space O(bm); Optimal: no
+@C Complete: yes; Time O(bm); Space O(b<sup>m</sup>); Optimal: no
+@D Complete: no; Time O(b<sup>m</sup>); Space O(b<sup>m</sup>); Optimal: yes
+@ANS B
+@EXP DFS fails in infinite-depth spaces and in spaces with loops (complete only in finite spaces with repeated-state checks). Time O(b<sup>m</sup>) is terrible if m is much larger than d. Space O(bm) is linear, because it only stores one path plus the unexpanded siblings. It is not optimal: a deep, expensive solution may be found first. Sample-test note: a question may write the same idea as "Time O(b<sup>d</sup>), Space O(bd)", using d for the depth searched; the pattern exponential time, linear space is what matters.
+@WRONG A | These are BFS-like properties.
+@WRONG C | Time and space are swapped.
+@WRONG D | DFS is neither optimal nor exponential in space.
+
+@Q tf 1
+Depth-first search needs only linear space, O(bm).
+@ANS True
+@EXP DFS keeps just the current path from the root and the unexpanded siblings of each node on it: at most b nodes per level for m levels. Memory is the main advantage of DFS (and of iterative deepening) over BFS.
+
+@Q mcq 2
+According to the slides, what is the main practical problem with breadth-first search?
+@A It is not complete
+@B It never finds the shallowest goal
+@C Space: it keeps every node in memory, O(b<sup>d+1</sup>)
+@D It only works on graphs with negative step costs
+@ANS C
+@EXP "Space is the big problem; can easily generate nodes at 100MB/sec so 24hrs = 8640GB." BFS is complete (finite b) and optimal for unit step costs, but its frontier grows exponentially and is all held in memory.
+@WRONG A | BFS is complete when b is finite.
+@WRONG B | BFS always finds the shallowest goal first; that is its strength.
+@WRONG D | No search in this module allows negative step costs; c(x,a,y) ≥ 0.
+
+@Q mcq 3
+Which uninformed strategy is complete, optimal when all step costs are 1, and uses only linear memory?
+@A Breadth-first search
+@B Depth-first search
+@C Depth-limited search
+@D Iterative deepening search
+@ANS D
+@EXP Iterative deepening combines the strengths of BFS (complete, optimal for unit costs) and DFS (O(bd) space). Lecture summary: "Iterative deepening uses only linear space and not much more time than other uninformed algorithms."
+@WRONG A | BFS is complete and optimal but needs exponential memory.
+@WRONG B | DFS has linear memory but is neither complete nor optimal.
+@WRONG C | DLS is complete only if l ≥ d and is not optimal.
+
+@Q tf 1
+Iterative deepening search wastes so much time regenerating upper levels that it is usually several times slower than BFS.
+@ANS False
+@EXP The upper levels are regenerated, but in a tree with branching factor b most nodes are on the bottom level, so the overhead is small (about b/(b−1)). Time stays O(b<sup>d</sup>) while space is only O(bd). AIMA calls IDS the preferred uninformed method when the search space is large and the solution depth is unknown.
+
+@Q mcq 2
+Depth-limited search is run with limit l = 2, but the shallowest goal is at depth 3. What happens?
+@A It finds the goal, because DLS is always complete
+@B It returns "cutoff": no solution within the limit, even though one exists
+@C It returns the optimal solution at depth 3
+@D It loops forever
+@ANS B
+@EXP Nodes at depth l are treated as having no successors, so the depth-3 goal is never generated. Recursive-DLS returns cutoff when the limit was hit. The lecture table: DLS is complete only "if l ≥ d". Iterative deepening fixes this by trying l = 0, 1, 2, … until the result is not cutoff.
+@WRONG A | DLS is complete only when l ≥ d.
+@WRONG C | The goal is beyond the limit, so it cannot be returned.
+@WRONG D | The depth limit stops infinite descent, so DLS always ends.
+
+@Q tf 1
+Failing to detect repeated states can turn a linear problem into an exponential one.
+@ANS True
+@EXP Slide "Repeated states". In a chain where each state can be reached by two routes, the tree of paths doubles at each level although the number of states grows only linearly. Graph search fixes this with a closed set: "Graph search can be exponentially more efficient than tree search".
+
+@Q mcq 2 fig=loopgraph
+Tree search (no memory of visited states) runs DFS from A to D on this graph, taking neighbours in alphabetical order. What can go wrong, and what fixes it?
+@A Nothing can go wrong; DFS is complete on every finite graph
+@B It can loop forever (A→B→A→B…); graph search with a closed set of expanded states fixes it
+@C It always returns the optimal path, but too slowly
+@D It needs a heuristic, so it must be replaced by A*
+@ANS B
+@EXP Tree search does not remember states, so on a graph with cycles DFS can go A → B → A → B… forever (B's first neighbour in alphabetical order is A). Graph-Search keeps a CLOSED set and only expands a state if it is not already in CLOSED. The lecture also says DFS can be "modified to avoid repeated states along the path ⇒ complete in finite spaces".
+@WRONG A | DFS tree search is incomplete in spaces with loops.
+@WRONG C | DFS is never guaranteed to be optimal.
+@WRONG D | Loops are fixed by detecting repeated states, not by adding a heuristic.
+
+@Q mcq 2
+"Uninformed" (blind) search strategies are those that:
+@A Use only the information available in the problem definition
+@B Use a heuristic estimate of the distance to the goal
+@C Learn a policy from rewards
+@D Search the opponent's moves in a game tree
+@ANS A
+@EXP Uninformed strategies (BFS, uniform-cost, DFS, depth-limited, iterative deepening) only know the states, actions, step costs and goal test. They cannot tell whether one non-goal state is "closer" to the goal than another.
+@WRONG B | That is informed search (greedy, A*).
+@WRONG C | That is reinforcement learning (Weeks 7 and 11).
+@WRONG D | That is adversarial search (Week 4).
+
+@Q mcq 2
+In the complexity analysis of search, what does m denote?
+@A The depth of the shallowest goal
+@B The maximum depth of the state space (may be ∞)
+@C The branching factor
+@D The cost of the optimal solution
+@ANS B
+@EXP b = maximum branching factor, d = depth of the least-cost (shallowest) solution, m = maximum depth of the state space (may be infinite), l = depth limit, C* = cost of the optimal path.
+@WRONG A | That is d.
+@WRONG C | That is b.
+@WRONG D | That is C*.
+
+@Q mcq 2
+How does the lecture describe a heuristic?
+@A A guarantee of the exact remaining cost
+@B A rule of thumb that uses domain-specific hints about where the goal is, based on limited information
+@C A list of all states already explored
+@D A random choice among successors
+@ANS B
+@EXP "Heuristics: rules-of-thumb that can be applied to guide decision-making based on a more limited subset of the available information"; "Uses domain-specific hints about the location of goals". (HAL in <i>2001: A Space Odyssey</i> stood for "Heuristic ALgorithmic".)
+@WRONG A | A heuristic is an estimate. The exact remaining cost is h*(n).
+@WRONG C | That is the closed set of graph search.
+@WRONG D | Random choice uses no information about the goal.
+
+@Q mcq 4 fig=romania
+Greedy best-first search (f(n) = h<sub>SLD</sub>(n)) is run from Arad to Bucharest. Which path does it return, and what is its cost?
+@A Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest, cost 418
+@B Arad → Sibiu → Fagaras → Bucharest, cost 450
+@C Arad → Timisoara → Lugoj → Mehadia → Dobreta → Craiova → Pitesti → Bucharest, cost 733
+@D Arad → Zerind → Oradea → Sibiu → Fagaras → Bucharest, cost 607
+@ANS B
+@EXP From Arad the successors have h: Sibiu 253, Timisoara 329, Zerind 374 → Sibiu. From Sibiu: Fagaras 178, Rimnicu Vilcea 193, Arad 366, Oradea 380 → Fagaras. From Fagaras: Bucharest 0 → goal. Cost 140 + 99 + 211 = 450. That is 32 km longer than the optimal 418, which shows greedy search is not optimal.
+@WRONG A | This is the optimal path that A* finds; greedy picks Fagaras (178) over Rimnicu Vilcea (193).
+@WRONG C | Greedy picks Sibiu (253) before Timisoara (329) at the first step.
+@WRONG D | Zerind (374) has the worst h of Arad's successors.
+
+@Q mcq 3 fig=romania
+A* search starts at Arad. What is f(Sibiu) when Arad is expanded?
+@A 253
+@B 140
+@C 393
+@D 447
+@ANS C
+@EXP f(n) = g(n) + h(n) = 140 (road Arad–Sibiu) + 253 (straight line Sibiu–Bucharest) = 393. The other children of Arad: Timisoara 118 + 329 = 447 and Zerind 75 + 374 = 449. So Sibiu is expanded next.
+@WRONG A | 253 is h(Sibiu) alone, what greedy search would use.
+@WRONG B | 140 is g(Sibiu) alone, what uniform-cost search would use.
+@WRONG D | 447 is f(Timisoara).
+
+@Q mcq 6 fig=romania
+A* is applied to the problem of getting from Craiova to Bucharest using the straight-line-distance heuristic. What is the value of f(Pitesti) = g(Pitesti) + h(Pitesti)?
+@A 98
+@B 138
+@C 236
+@D 239
+@ANS C
+@EXP g(Pitesti) = 138 (road Craiova–Pitesti) and h(Pitesti) = 98 from the table, so f = 236. The other successors of Craiova are Rimnicu Vilcea 146 + 193 = 339 and Dobreta 120 + 242 = 362, so Pitesti is expanded next and A* reaches Bucharest with cost 138 + 101 = 239. This exact question has appeared in a past sample test. If a slide uses h(Pitesti) = 100, the answer would be 238; use the table value.
+@WRONG A | 98 is h(Pitesti) only.
+@WRONG B | 138 is g(Pitesti) only.
+@WRONG D | 239 is the final path cost (and f) of Bucharest, not Pitesti.
+
+@Q mcq 3 fig=romania
+A* from Arad has expanded Arad and then Sibiu. Which node is expanded next?
+@A Fagaras (f = 417)
+@B Rimnicu Vilcea (f = 413)
+@C Timisoara (f = 447)
+@D Bucharest (f = 450)
+@ANS B
+@EXP The fringe now holds Timisoara 447, Zerind 449, Arad 646 (= 280 + 366), Fagaras 417 (= 239 + 178), Oradea 671 (= 291 + 380) and Rimnicu Vilcea 413 (= 220 + 193). The smallest f is Rimnicu Vilcea with 413.
+@WRONG A | 417 &gt; 413.
+@WRONG C | 447 is larger than both Rimnicu Vilcea and Fagaras.
+@WRONG D | Bucharest is not on the fringe yet; it appears only when Fagaras or Pitesti is expanded.
+
+@Q mcq 4 fig=romania
+Which path and cost does A* return from Arad to Bucharest?
+@A Arad → Sibiu → Fagaras → Bucharest, 450
+@B Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest, 418
+@C Arad → Timisoara → Lugoj → Mehadia → Dobreta → Craiova → Pitesti → Bucharest, 733
+@D Arad → Sibiu → Rimnicu Vilcea → Craiova → Pitesti → Bucharest, 605
+@ANS B
+@EXP Expansion order (table values): Arad 366, Sibiu 393, Rimnicu Vilcea 413, Pitesti 415, Fagaras 417, then Bucharest 418. Fagaras puts Bucharest on the fringe with f = 450, but Bucharest via Pitesti has f = 418, so A* returns the 418 route. A goal is only accepted when it is selected for expansion, never when it is first generated.
+@WRONG A | Bucharest via Fagaras (450) is on the fringe but is never selected, because 418 &lt; 450.
+@WRONG C | Far more expensive; A* never expands Timisoara's branch beyond f = 447.
+@WRONG D | Going through Craiova adds a detour (220 + 146 + 138 + 101 = 605).
+
+@Q mcq 4 fig=romania
+Tutorial Week 3, question 2b: A* starts at Sibiu. Which path does it choose?
+@A Sibiu → Fagaras → Bucharest (310)
+@B Sibiu → Rimnicu Vilcea → Pitesti → Bucharest (278)
+@C Sibiu → Rimnicu Vilcea → Craiova → Pitesti → Bucharest (465)
+@D Sibiu → Arad → Timisoara → … → Bucharest
+@ANS B
+@EXP Expand Sibiu: Rimnicu Vilcea 80 + 193 = 273, Fagaras 99 + 178 = 277, Arad 140 + 366 = 506, Oradea 151 + 380 = 531. Expand Rimnicu Vilcea (273): Pitesti 177 + 98 = 275, Craiova 226 + 160 = 386. Expand Pitesti (275): Bucharest 278 + 0 = 278. Expand Fagaras (277): Bucharest 310. Next lowest is Bucharest 278, so the answer is 80 + 97 + 101 = 278.
+@WRONG A | That is the greedy answer; 310 &gt; 278.
+@WRONG C | The Craiova detour costs 80 + 146 + 138 + 101 = 465.
+@WRONG D | Going back to Arad only adds cost (f(Arad) = 506).
+
+@Q mcq 4 fig=romania
+Tutorial Week 3, question 2a: A* starts at Oradea. What is the cost of the path it returns?
+@A 380
+@B 429
+@C 461
+@D 471
+@ANS B
+@EXP Oradea → Sibiu (151) → Rimnicu Vilcea (231) → Pitesti (328) → Bucharest (429). Going via Zerind and Arad costs 71 + 75 + 140 = 286 just to reach Sibiu, so it is worse. 461 is the cost of Oradea → Sibiu → Fagaras → Bucharest, the route greedy search would take.
+@WRONG A | 380 is h(Oradea), an estimate, not a path cost.
+@WRONG C | 461 = 151 + 99 + 211 (via Fagaras), which greedy would return.
+@WRONG D | Not the cost of any sensible route here.
+
+@Q mcq 4 fig=romania
+Tutorial Week 3, question 2c: from Timisoara, greedy best-first search and A* are both run. Which statement is correct?
+@A Both return Timisoara → Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest
+@B Greedy goes Timisoara → Lugoj → Mehadia → Dobreta → Craiova → Pitesti → Bucharest (615); A* returns Timisoara → Arad → Sibiu → Rimnicu Vilcea → Pitesti → Bucharest (536)
+@C Greedy returns the cheaper path because Lugoj has the lower h value
+@D A* returns the Lugoj route because it expands Lugoj first
+@ANS B
+@EXP Greedy picks Lugoj (h = 244) over Arad (h = 366) and keeps following the smallest h: Mehadia 241, Dobreta 242, Craiova 160, Pitesti 98, Bucharest 0, total 111 + 70 + 75 + 120 + 138 + 101 = 615. A* also expands Lugoj first (f = 111 + 244 = 355), but as g grows along that route f rises above f(Arad) = 118 + 366 = 484. A* switches over and finds the optimal 536 route. Greedy is not optimal; A* with an admissible heuristic is.
+@WRONG A | Greedy does not go via Arad; it follows the lowest h, which starts with Lugoj.
+@WRONG C | A low h at one step does not mean a cheap total path; 615 &gt; 536.
+@WRONG D | A* expanding a node first does not mean the final path goes through it.
+
+@Q tf 1
+Greedy best-first search is complete even without checking for repeated states.
+@ANS False
+@EXP Slide: "Complete: No – can get stuck in loops, e.g. Iasi → Neamt → Iasi → Neamt…" (going from Iasi to Fagaras, Neamt has a smaller h than Vaslui, but Neamt is a dead end). It is complete in a finite space only with repeated-state checking. It is also not optimal.
+
+@Q tf 1
+A* search is optimal if its heuristic is admissible.
+@ANS True
+@EXP Theorem on the slide: A* with an admissible heuristic (h(n) ≤ h*(n)) is optimal. A* expands nodes in order of increasing f, adding "f-contours" in the way BFS adds layers. It cannot expand contour f<sub>i+1</sub> until f<sub>i</sub> is finished, so the first goal it selects is the cheapest. (Strictly, the graph-search version also needs consistency, which the slides do not cover.)
+
+@Q mcq 3
+Which statement defines an admissible heuristic?
+@A h(n) ≥ h*(n) for every node n
+@B h(n) ≤ h*(n) for every node n, where h*(n) is the true cost from n to the goal
+@C h(n) = g(n) for every node n
+@D h(n) is the cost already paid to reach n
+@ANS B
+@EXP An admissible heuristic never overestimates the cost to reach the goal. The lecture also requires h(n) ≥ 0, so h(goal) = 0. Example: straight-line distance never overestimates the road distance.
+@WRONG A | That describes a heuristic that never underestimates. An overestimating heuristic can make A* miss the optimal path.
+@WRONG C | g(n) is the cost so far, not an estimate of the remaining cost.
+@WRONG D | That is g(n) again.
+
+@Q tf 1
+The straight-line-distance heuristic h<sub>SLD</sub> is admissible for the Romania route-finding problem.
+@ANS True
+@EXP A straight line is the shortest possible distance between two points, so no road route can be shorter than it. h<sub>SLD</sub>(n) ≤ true road distance for every city, so it never overestimates.
+
+@Q mcq 3 fig=sgraph
+Use the graph above (undirected, edge costs shown). Breadth-first search from S treats every edge as one step and returns the path with the fewest edges. Which path does it return, and what is that path's actual cost?
+@A S → A → B → C → G, cost 7
+@B S → A → G, cost 13
+@C S → B → C → G, cost 8
+@D S → A → C → G, cost 9
+@ANS B
+@EXP S → A → G uses only 2 edges, fewer than any other route, so BFS returns it. Its real cost is 1 + 12 = 13, the most expensive route of all. BFS is only optimal when every step costs the same ("Optimal: Yes (if cost = 1 per step)"). With unequal costs you need uniform-cost search or A*.
+@WRONG A | This is the cheapest path (UCS and A* find it), but it has 4 edges.
+@WRONG C | This is the greedy search result (3 edges).
+@WRONG D | That path has 3 edges; BFS finds the 2-edge path first.
+
+@Q mcq 3 fig=sgraph
+Uniform-cost search (expand lowest g) runs from S to G on the same graph. Which path and cost does it return?
+@A S → A → G, 13
+@B S → B → C → G, 8
+@C S → A → B → C → G, 7
+@D S → A → C → G, 9
+@ANS C
+@EXP UCS expands S (0), A (1), B via A (3), C via B (4), then reaches G via C with g = 7, which is lower than any other G on the fringe (13 via A). Cost 1 + 2 + 1 + 3 = 7, the optimal path. UCS is complete and optimal (for step costs ≥ some ε &gt; 0).
+@WRONG A | 13 is the BFS answer.
+@WRONG B | 8 is the greedy answer.
+@WRONG D | 9 is not minimal; going A → B → C (3 + 1) is cheaper than A → C (5).
+
+@Q mcq 3 fig=sgraph
+The heuristic values are h(S)=6, h(A)=5, h(B)=3, h(C)=2, h(G)=0. Greedy best-first search runs from S. Which path does it return?
+@A S → A → G (13)
+@B S → B → C → G (8)
+@C S → A → B → C → G (7)
+@D S → A → C → G (9)
+@ANS B
+@EXP From S the successors are A (h = 5) and B (h = 3), so greedy picks B. From B: C (h = 2) beats A (h = 5). From C: G (h = 0). Path S → B → C → G with cost 4 + 1 + 3 = 8, which is not optimal (7 exists). Greedy ignores the 4 it paid to reach B.
+@WRONG A | Greedy never picks A first, since h(A) = 5 &gt; h(B) = 3.
+@WRONG C | That is the optimal path; greedy does not consider g.
+@WRONG D | Greedy does not go through A.
+
+@Q mcq 4 fig=sgraph
+With h(S)=6, h(A)=5, h(B)=3, h(C)=2, h(G)=0, is the heuristic admissible, and what does A* return?
+@A Not admissible; A* returns S → B → C → G (8)
+@B Admissible; A* returns S → A → B → C → G (7)
+@C Admissible; A* returns S → A → G (13)
+@D Not admissible, because h(S) = 6 is larger than the edge cost S–A
+@ANS B
+@EXP True remaining costs: h*(S)=7, h*(A)=6, h*(B)=4, h*(C)=3, h*(G)=0. Each h value is ≤ its h* value, so h is admissible. A* expands S (f = 6), A (1 + 5 = 6), B (3 + 3 = 6), C (4 + 2 = 6), then G (7 + 0 = 7) and returns the optimal path, cost 7.
+@WRONG A | h never overestimates, and greedy (not A*) returns the 8-cost path.
+@WRONG C | f(G via A) = 13 + 0 = 13 is much higher than 7.
+@WRONG D | Admissibility compares h(n) with the whole remaining cost h*(n), not with a single edge.
+
+@Q mcq 5 fig=sgraph_bad
+The heuristic is changed to h(S)=6, h(A)=5, <b>h(B)=6</b>, h(C)=2, h(G)=0. What is the effect on A* (graph search with a closed set)?
+@A Nothing changes; A* still returns cost 7
+@B h is now inadmissible because h(B) = 6 &gt; h*(B) = 4; A* expands C via A first and returns S → A → C → G with cost 9
+@C h is still admissible because h(S) is unchanged
+@D A* fails to find any path
+@ANS B
+@EXP The true cost from B is 4 (B → C → G), so h(B) = 6 overestimates and h is inadmissible. A*: S (f = 6), A (1 + 5 = 6), then C via A (g = 6, f = 8) beats B (3 + 6 = 9). C is expanded and closed. Then B is expanded, but the cheaper route to C (g = 4) is thrown away because C is already closed. G is reached with g = 9. Overestimating can make A* miss the optimal solution, which is why the optimality theorem requires an admissible h.
+@WRONG A | The overestimate on B delays B long enough for the worse path to C to be closed.
+@WRONG C | Admissibility must hold at every node; one overestimate is enough to break it.
+@WRONG D | A* still finds a path (cost 9), just not the optimal one.
+
+@Q mcq 3
+In what order does A* expand nodes, and which nodes does it expand (C* = cost of the optimal solution)?
+@A In order of increasing h; it expands every node in the graph
+@B In order of increasing f; it expands all nodes with f &lt; C*, some with f = C*, and none with f &gt; C*
+@C In order of increasing g; it expands only nodes on the optimal path
+@D In order of decreasing f; it expands all nodes with f &gt; C*
+@ANS B
+@EXP Slide "Properties of A*": A* expands nodes in order of increasing f value, adding f-contours. It expands all nodes with f(n) &lt; C*, some with f(n) = C* (for completeness), and none with f(n) &gt; C*, because a cheaper path is already known.
+@WRONG A | Increasing h is greedy search, and A* does not expand everything.
+@WRONG C | Increasing g is uniform-cost search, which also explores nodes off the optimal path.
+@WRONG D | The order is increasing f, and nodes with f &gt; C* are never expanded.
+
+@Q tf 1
+If h(n) = 0 for every node, A* behaves like uniform-cost search and is still optimal.
+@ANS True
+@EXP With h = 0, f(n) = g(n), exactly the UCS ordering. h = 0 never overestimates, so it is admissible and A* stays optimal, but it gets no guidance and expands far more nodes. "Good heuristics can dramatically reduce search cost."
+
+@Q mcq 2
+The lecture summary describes A* as "optimally efficient". What does this mean?
+@A A* uses less memory than any other algorithm
+@B Among optimal algorithms that extend paths from the root using the same heuristic, none is guaranteed to expand fewer nodes than A* (up to tie-breaks)
+@C A* runs in polynomial time on every problem
+@D A* never needs a heuristic
+@ANS B
+@EXP "A* search expands lowest g + h – complete and optimal – also optimally efficient (up to tie-breaks, for forward search)." Any optimal algorithm must expand every node with f &lt; C*, and A* expands only those plus some with f = C*.
+@WRONG A | A* keeps all nodes in memory; its space use is its weakness.
+@WRONG C | Its time is exponential in [relative error in h × length of solution].
+@WRONG D | A* is defined by its use of h.
+
+@Q mcq 2
+What is the evaluation function of each best-first algorithm?
+@A Greedy: f(n) = g(n); A*: f(n) = h(n)
+@B Greedy: f(n) = h(n); A*: f(n) = g(n) + h(n)
+@C Greedy: f(n) = g(n) + h(n); A*: f(n) = h(n)
+@D Greedy: f(n) = g(n) − h(n); A*: f(n) = g(n) × h(n)
+@ANS B
+@EXP Greedy search "expands the node that appears to be closest to goal", using only h(n). A* "avoids expanding paths that are already expensive" by adding the cost so far: f(n) = g(n) + h(n), the estimated total cost of the cheapest solution through n.
+@WRONG A | f = g alone is uniform-cost search; f = h alone is greedy, not A*.
+@WRONG C | This is A* and greedy swapped.
+@WRONG D | These are not the definitions on the slides.
+
+@Q mcq 3
+Which algorithm suits a very large search space where the depth of the solution is unknown and memory is tight, with every action costing 1?
+@A Breadth-first search
+@B Iterative deepening search
+@C Depth-first search with no limit
+@D Greedy best-first search
+@ANS B
+@EXP IDS is complete and optimal for unit costs like BFS, but needs only O(bd) memory like DFS, and the depth limit grows automatically, so you do not need to know d in advance.
+@WRONG A | BFS needs O(b<sup>d+1</sup>) memory, which is too much here.
+@WRONG C | Unlimited DFS may go down an infinite or very deep branch and is not optimal.
+@WRONG D | Greedy is neither complete nor optimal, and no heuristic was mentioned.

@@ -1,0 +1,389 @@
+@WEEK w9 | Week 9 · Deep learning and computer vision (CNNs) | Lecture "Deep Learning and Computer Vision" (Aleka Psarrou), Tutorial Week 9 CNNs, AIMA Chapters 22 and 25
+@KEY <b>Vision tasks</b> (in rising difficulty): classification → localisation → detection → segmentation. Images are numeric arrays of pixel intensities (h × w × channels).
+@KEY <b>Traditional pipeline:</b> pixels → hand-crafted features (edges, HOG, SIFT, SURF, chosen by engineers using domain knowledge) → learning algorithm (SVM, trees, k-NN) → prediction. The features are not learned. Hand-crafted features struggle with viewpoint, scale, lighting, deformation, occlusion, background clutter and within-class variation.
+@KEY <b>Deep learning</b> learns the features and the classifier together, end to end. Feature hierarchy: pixels → edges → object parts → objects (low → mid → high level).
+@KEY <b>Convolution:</b> slide a small filter (kernel) over the image; at each position multiply corresponding entries and sum; the results form a <b>feature map</b>. A high value means a strong match. <b>Local receptive fields</b> + <b>weight sharing</b> (the same filter weights and bias at every location). K filters give K feature maps; depth d = number of filters. Output size = (W − F + 2P)/S + 1 (stride S, padding P). A 32×32×3 input with two 5×5×3 filters, stride 1, no padding, gives 28×28×2.
+@KEY <b>ReLU</b> g(z) = max(0, z): applied after convolutions; sets negatives to 0; does not saturate for z &gt; 0, converges about 6× faster, cheap, not zero-centred. Sigmoid → [0, 1] (saturates and "kills" gradients, not zero-centred, expensive); tanh → [−1, 1] (zero-centred, saturates).
+@KEY <b>Pooling</b> (e.g. 2×2, stride 2): max or average of each window; shrinks height and width, keeps the channel count, has no learned weights.
+@KEY <b>Training:</b> forward pass, backpropagation (gradients of shared filters are summed over all locations), (stochastic) gradient descent on mini-batches over many epochs; dropout and data augmentation reduce overfitting.
+@KEY <b>History and architectures:</b> Neocognitron (Fukushima 1980) · backpropagation (Rumelhart, Hinton, Williams 1986) · LeNet (LeCun 1989–98, digits) · AlexNet (2012: deep CNN + GPUs, 5 conv + 3 FC, ReLU, max-pool, dropout; won ImageNet) · VGG (2014: stacks of 3×3 convs, 16/19 layers, top-5 7.3%) · GoogLeNet/Inception (2014: parallel multi-scale filters, 1×1 reductions, 22 layers, about 12× fewer parameters than AlexNet, 6.7%) · ResNet (2015: residual/skip connections, 152 layers, 3.57%) · MobileNet (2017: depthwise + pointwise convolutions for mobile) · EfficientNet (2019: compound scaling of depth, width, resolution).
+@READ CNN Explainer (interactive) | https://poloclub.github.io/cnn-explainer/
+@READ Stanford CS231n notes: CNNs (from the slide) | https://cs231n.github.io/convolutional-networks/
+@READ CNNs explained (video) | https://www.youtube.com/watch?v=YRhxdVk_sIs
+@READ ResNet paper (arXiv) | https://arxiv.org/abs/1512.03385
+
+@Q mcq 2
+Which list puts the four computer-vision tasks in increasing order of difficulty, as in the lecture?
+@A Segmentation → detection → localisation → classification
+@B Classification → localisation → detection → segmentation
+@C Detection → classification → segmentation → localisation
+@D Localisation → classification → segmentation → detection
+@ANS B
+@EXP Classification = what is in the image; localisation = where the single object is (a bounding box); detection = find and label every object; segmentation = label each pixel. Each adds more spatial detail.
+@WRONG A | Reversed.
+@WRONG C | Detection is harder than classification.
+@WRONG D | Classification is the simplest.
+
+@Q mcq 3
+In the traditional (pre-deep-learning) recognition pipeline, what is learned from data?
+@A Both the features and the classifier
+@B Only the classifier (e.g. an SVM); the features (edges, HOG, SIFT, SURF) are hand-crafted by engineers
+@C Only the features; the classifier is hand-written
+@D Nothing; everything is hand-written
+@ANS B
+@EXP "Features are not learned. Humans design the feature extractor. The algorithm learns the classifier, not the features." Deep learning learns the whole pipeline end to end.
+@WRONG A | That describes deep learning.
+@WRONG C | Reversed.
+@WRONG D | The classifier is trained.
+
+@Q mcq 2
+A cat is partly hidden behind a chair, so hand-crafted features fail to find its shape. Which challenge from the lecture is this?
+@A Scale variation
+@B Occlusion
+@C Lighting conditions
+@D Within-class variation
+@ANS B
+@EXP Occlusion = other objects hide parts of the target. The challenges listed: viewpoint, scale, lighting, deformation, occlusion, background clutter, within-class variation. Hand-crafted features must cope with all of them at once, which becomes extremely difficult as problems grow.
+@WRONG A | Scale = the object fills the image or covers only a few pixels.
+@WRONG C | Lighting changes appearance without hiding parts.
+@WRONG D | Within-class = objects of the same class look very different (e.g. dog breeds).
+
+@Q mcq 5 fig=conv_tut
+Tutorial question 2: convolve the 5×5 image with the 3×3 kernel (stride 1, no padding). The top-left value is 4. What is the complete 3×3 feature map?
+@A [[4, 3, 4], [2, 4, 3], [2, 3, 4]]
+@B [[4, 2, 4], [3, 4, 3], [2, 3, 4]]
+@C [[4, 3, 4], [3, 4, 3], [4, 3, 4]]
+@D [[4, 3, 2], [2, 4, 3], [4, 3, 2]]
+@ANS A
+@EXP At each position multiply the 3×3 patch by the kernel entry by entry and sum. The kernel has 1s at the four corners and the centre, so each output = patch corners + patch centre. Row 0: corners 1, 1, 0, 1 + centre 1 = 4; corners 1, 0, 0, 1 + centre 1 = 3; corners 1, 0, 1, 1 + centre 1 = 4. Row 1: 2, 4, 3. Row 2: 2, 3, 4. Output size (5 − 3)/1 + 1 = 3.
+@WRONG B | The middle-left and top-middle values are swapped.
+@WRONG C | Assumes the image is symmetric; it is not.
+@WRONG D | The values in row 0 and row 2 are wrong.
+
+@Q mcq 3 fig=conv_x
+The lecture's X example: a 5×5 image of an "X" convolved with an X-shaped 3×3 filter. What is the value at the centre of the feature map?
+@A 3
+@B 5
+@C 9
+@D 0
+@ANS B
+@EXP The centre patch is the middle 3×3 of the image, [[1,0,1],[0,1,0],[1,0,1]], which matches the filter exactly. All five 1s line up: 1+1+1+1+1 = 5, the strongest response. "Higher values indicate stronger matches… the central value (5) shows the strongest response to the X-shaped feature."
+@WRONG A | 3 is the corner response.
+@WRONG C | Only 5 of the 9 filter entries are 1.
+@WRONG D | 0 is where the patterns do not overlap.
+
+@Q mcq 2
+What is a single convolution step?
+@A Add the filter to the image patch
+@B Multiply corresponding entries of the filter and the image patch, then sum the products into one number
+@C Take the maximum of the patch
+@D Average the whole image
+@ANS B
+@EXP "Multiply corresponding values, then sum the individual products" (⊙ = element-wise multiply). Sliding the window over the image gives the feature map.
+@WRONG A | Not convolution.
+@WRONG C | That is max pooling.
+@WRONG D | That is global average pooling.
+
+@Q mcq 3
+Why are fully connected networks a poor fit for images, according to the lecture?
+@A They cannot be trained by backpropagation
+@B Flattening loses the 2-D spatial structure, and large images need millions of parameters because every hidden neuron connects to every pixel
+@C They can only process greyscale images
+@D They have no weights
+@ANS B
+@EXP "Each hidden neuron connects to every input neuron; spatial structure in the image is lost; large images require millions of parameters." CNNs keep local spatial structure by processing small regions with shared filters.
+@WRONG A | Fully connected networks are trained by backpropagation too.
+@WRONG C | They can take any number of channels once flattened.
+@WRONG D | They have very many weights.
+
+@Q mcq 3
+What does "weight sharing" in a convolutional layer mean?
+@A Every pixel has its own unique filter
+@B The same filter weights and bias are reused at every image location in a feature map
+@C Two networks share their weights during training
+@D All layers use the same filter
+@ANS B
+@EXP "The same w<sub>1</sub>…w<sub>9</sub> and bias b at A and B": y<sub>A</sub> = Σ w<sub>i</sub>x<sub>i,A</sub> + b, y<sub>B</sub> = Σ w<sub>i</sub>x<sub>i,B</sub> + b. A pattern is detected wherever it appears, and there are far fewer parameters. Different filters in the same layer have their own weights and biases.
+@WRONG A | That would remove the benefit of sharing.
+@WRONG C | Not what the term means here.
+@WRONG D | Each filter in each layer learns its own weights.
+
+@Q mcq 4
+An input of 32 × 32 × 3 is convolved with two 5 × 5 × 3 filters, stride 1, no padding. What is the output volume?
+@A 32 × 32 × 2
+@B 28 × 28 × 2
+@C 28 × 28 × 3
+@D 27 × 27 × 6
+@ANS B
+@EXP Output size = (W − F + 2P)/S + 1 = (32 − 5 + 0)/1 + 1 = 28. Each filter spans all 3 input channels and produces one 2-D map, so the depth = number of filters = 2. This is the lecture's "Convolutional layers summary" example.
+@WRONG A | Size is kept only with padding 2.
+@WRONG C | The depth is the number of filters (2), not the input channels.
+@WRONG D | Wrong size and depth.
+
+@Q mcq 4
+A 32 × 32 input is convolved with a 3 × 3 filter, stride 1, padding 1. What is the output's height and width?
+@A 30 × 30
+@B 32 × 32
+@C 34 × 34
+@D 16 × 16
+@ANS B
+@EXP (32 − 3 + 2·1)/1 + 1 = 32. Padding 1 with a 3 × 3 kernel keeps the size the same, which is exactly how VGG uses its 3 × 3 convolutions (stride 1, padding 1).
+@WRONG A | That is without padding.
+@WRONG C | Padding cannot make the output larger than the input with this kernel.
+@WRONG D | That would need stride 2.
+
+@Q mcq 4
+How many trainable parameters does a convolutional layer have with two 5 × 5 × 3 filters (one bias each)?
+@A 50
+@B 150
+@C 152
+@D 1,568
+@ANS C
+@EXP Each filter has 5 × 5 × 3 = 75 weights + 1 bias = 76. Two filters: 152. The count does not depend on image size, thanks to weight sharing. A fully connected layer from 3,072 pixels to 1,568 units would need about 4.8 million weights.
+@WRONG A | Ignores the 3 input channels and the biases.
+@WRONG B | Ignores the biases.
+@WRONG D | That is the number of output values (28 × 28 × 2), not parameters.
+
+@Q mcq 3 fig=pool_tut
+Tutorial question 3a: apply 2 × 2 max pooling with stride 2 to the feature map. What is the result?
+@A [[100, 184], [12, 45]]
+@B [[36, 80], [12, 15]]
+@C [[29, 184], [12, 45]]
+@D [[100, 70], [12, 7]]
+@ANS A
+@EXP Split into four 2×2 windows (the coloured blocks) and keep each maximum: max(29,15,0,100) = 100; max(28,184,70,38) = 184; max(12,12,12,12) = 12; max(7,2,45,6) = 45.
+@WRONG B | That is average pooling.
+@WRONG C | 29 is not the maximum of the top-left window.
+@WRONG D | Not the maxima of the windows.
+
+@Q mcq 3 fig=pool_tut
+Tutorial question 3b: apply 2 × 2 average pooling with stride 2 to the same feature map. What is the result?
+@A [[100, 184], [12, 45]]
+@B [[36, 80], [12, 15]]
+@C [[144, 320], [48, 60]]
+@D [[36.5, 80], [12, 15]]
+@ANS B
+@EXP Average each window: (29+15+0+100)/4 = 36; (28+184+70+38)/4 = 80; (12+12+12+12)/4 = 12; (7+2+45+6)/4 = 15. (The lecture version of this grid has 31 in the corner, which gives 36.5. Read the numbers in front of you carefully.)
+@WRONG A | That is max pooling.
+@WRONG C | Those are the sums, not divided by 4.
+@WRONG D | 36.5 is the lecture slide's value, where the corner is 31; here it is 29.
+
+@Q mcq 3 fig=pool_new
+Apply 2 × 2 max pooling with stride 2 to this feature map.
+@A [[6, 9], [4, 8]]
+@B [[3.75, 4.75], [2.5, 4]]
+@C [[5, 7], [3, 6]]
+@D [[6, 9], [6, 8]]
+@ANS A
+@EXP Windows: {1,3,5,6} → 6; {2,9,1,7} → 9; {4,2,3,1} → 4; {0,8,6,2} → 8. (Average pooling would give [[3.75, 4.75], [2.5, 4]].)
+@WRONG B | That is average pooling.
+@WRONG C | Those are not the window maxima.
+@WRONG D | The bottom-left window's max is 4; 6 belongs to the bottom-right window, whose max is 8.
+
+@Q tf 1
+Pooling layers have learned weights that are updated by backpropagation.
+@ANS False
+@EXP Pooling is a fixed operation (max or mean of each window), applied separately to each channel, with no learned weights. It reduces height and width, giving smaller, more robust feature maps.
+
+@Q tf 1
+Pooling shrinks the height and width of each feature map but keeps the number of channels the same.
+@ANS True
+@EXP "Downsampling each feature map: height and width shrink, channel count stays the same." A 4 × 4 × 2 input pooled 2 × 2 with stride 2 becomes 2 × 2 × 2.
+
+@Q mcq 3 fig=relu_grid
+Apply ReLU to this feature map. What is the result?
+@A [[0, 5, 0], [2, 0, 0], [4, 0, 6]]
+@B [[3, 5, 0], [2, 1, 7], [4, 2, 6]]
+@C [[−3, 0, 0], [0, −1, −7], [0, −2, 0]]
+@D [[0, 1, 0], [1, 0, 0], [1, 0, 1]]
+@ANS A
+@EXP ReLU g(z) = max(0, z) works pixel by pixel: negatives become 0 and positives are unchanged. It adds non-linearity after every convolution.
+@WRONG B | That is the absolute value, not ReLU.
+@WRONG C | Keeps the negatives and drops the positives, the opposite of ReLU.
+@WRONG D | That is a step function, not ReLU.
+
+@Q mcq 3
+Which is an advantage of ReLU over sigmoid, according to the lecture?
+@A ReLU is zero-centred
+@B ReLU does not saturate for positive inputs, converges much faster in practice (about 6×) and is cheap to compute
+@C ReLU squashes outputs into [0, 1]
+@D ReLU outputs are always negative
+@ANS B
+@EXP The slide lists ReLU as: does not saturate (in the + region), converges much faster in practice (6×), computationally efficient, not zero-centred. Sigmoid: squashes to [0, 1], saturated neurons "kill" the gradients, not zero-centred, expensive to compute.
+@WRONG A | The lecture lists "not zero-centred" as a ReLU drawback; tanh is zero-centred.
+@WRONG C | That is sigmoid.
+@WRONG D | ReLU outputs are ≥ 0.
+
+@Q mcq 2
+Which activation squashes values into [−1, 1] and is zero-centred, but still saturates?
+@A Sigmoid
+@B tanh
+@C ReLU
+@D Softmax
+@ANS B
+@EXP tanh(x) = (e<sup>x</sup> − e<sup>−x</sup>)/(e<sup>x</sup> + e<sup>−x</sup>) maps to [−1, 1], is zero-centred, and saturates at the extremes (gradients near 0).
+@WRONG A | Sigmoid maps to [0, 1] and is not zero-centred.
+@WRONG C | ReLU is unbounded above and does not saturate for positive inputs.
+@WRONG D | Softmax turns a vector into probabilities that sum to 1.
+
+@Q mcq 2
+In a trained CNN, what kinds of features do the early, middle and deep layers typically respond to?
+@A Objects → parts → edges
+@B Edges and colour → textures and object parts → complex object patterns
+@C The same features in every layer
+@D Only colour in every layer
+@ANS B
+@EXP "Each layer combines features from the previous layer to learn increasingly abstract representations": low level (edges, colour, contrast; VGG-16 conv1_1), mid level (textures, parts; conv3_2), high level (complex object patterns; conv5_3).
+@WRONG A | Reversed.
+@WRONG C | The hierarchy is the key idea.
+@WRONG D | Deeper layers capture shapes and parts.
+
+@Q mcq 3
+Which pairing from the CNN history timeline is correct?
+@A Neocognitron: Hinton, 2012
+@B LeNet: LeCun et al., 1989–1998, handwritten digit recognition
+@C AlexNet: Fukushima, 1980
+@D Backpropagation: Krizhevsky, 2014
+@ANS B
+@EXP Timeline: Neocognitron (Fukushima, 1980); backpropagation (Rumelhart, Hinton and Williams, 1986), a general training method, not a CNN architecture; LeNet (LeCun et al., 1989–98, handwritten digits); AlexNet (Krizhevsky, Sutskever and Hinton, 2012), the ImageNet breakthrough.
+@WRONG A | The Neocognitron was Fukushima's, in 1980.
+@WRONG C | AlexNet was 2012 (Krizhevsky et al.).
+@WRONG D | Backpropagation was popularised in 1986 by Rumelhart, Hinton and Williams.
+
+@Q mcq 3
+Which set of features describes AlexNet (2012)?
+@A 152 layers with skip connections
+@B 5 convolutional + 3 fully connected layers, ReLU, max-pooling, dropout, trained on GPUs; won ImageNet 2012 by a large margin
+@C Depthwise separable convolutions for phones
+@D Compound scaling of depth, width and resolution
+@ANS B
+@EXP AlexNet showed that deep CNNs trained on GPUs beat traditional computer vision, learning hierarchical features automatically. It helped launch modern deep learning.
+@WRONG A | ResNet (2015).
+@WRONG C | MobileNet (2017).
+@WRONG D | EfficientNet (2019).
+@LINK AlexNet (Wikipedia) | https://en.wikipedia.org/wiki/AlexNet
+
+@Q mcq 3
+VGG stacks three 3 × 3 convolutions instead of one 7 × 7. Why?
+@A Same effective receptive field (7 × 7) with fewer parameters (proportional to 27 instead of 49) and more non-linearities
+@B Larger receptive field with more parameters
+@C Because 7 × 7 convolutions are impossible
+@D To remove the need for pooling
+@ANS A
+@EXP Three stacked 3 × 3 layers see a 7 × 7 region. Parameters scale with 3 × (3 × 3) = 27 compared with 7 × 7 = 49, and there are two extra ReLUs. VGG-16/19 use only 3 × 3 convs (stride 1, pad 1) and 2 × 2 max-pool (stride 2); top-5 error fell from 11.7% (ZFNet 2013) to 7.3%.
+@WRONG B | The receptive field is the same and there are fewer parameters.
+@WRONG C | 7 × 7 convolutions exist (AlexNet used large filters).
+@WRONG D | VGG still uses max-pooling.
+
+@Q mcq 3
+In GoogLeNet's Inception modules, why are 1 × 1 convolutions placed before the 3 × 3 and 5 × 5 filters?
+@A To increase the image resolution
+@B To reduce the number of channels, so the larger convolutions cost less computation
+@C To add skip connections
+@D To replace the activation function
+@ANS B
+@EXP "1 × 1 convolutions reduce channel count and computation" ("dimension reduction" means fewer channels; height and width stay the same). Inception runs convolution and pooling branches in parallel to capture several scales and joins them along the channel dimension. GoogLeNet: 22 layers, about 12× fewer parameters than AlexNet, global average pooling, ImageNet 2014 winner with 6.7% top-5 error.
+@WRONG A | 1 × 1 convs do not change height or width.
+@WRONG C | Skip connections are ResNet's idea.
+@WRONG D | Activations are still used.
+
+@Q mcq 3
+A 56 × 56 × 64 input goes through a layer of 32 filters of size 1 × 1 (stride 1, no padding). What is the output shape?
+@A 56 × 56 × 64
+@B 56 × 56 × 32
+@C 28 × 28 × 32
+@D 1 × 1 × 32
+@ANS B
+@EXP Each 1 × 1 × 64 filter mixes the 64 channel values at each position into one output channel. 32 filters give 32 channels, and height and width stay the same.
+@WRONG A | The channel count changes to the number of filters.
+@WRONG C | 1 × 1 convolutions with stride 1 do not downsample.
+@WRONG D | That would be global pooling.
+
+@Q mcq 4 fig=resblock
+This diagram shows the key idea of which architecture, and what does the block output?
+@A VGG; it outputs F(x) only
+@B ResNet; it outputs F(x) + x (the layers learn a residual correction and a shortcut adds the input back)
+@C GoogLeNet; it concatenates parallel branches
+@D AlexNet; it applies dropout to x
+@ANS B
+@EXP Residual block: the weight layers learn a correction F(x), and a shortcut (skip/identity connection) carries x forward to be added, giving H(x) = F(x) + x. If extra layers are not useful they can learn F(x) ≈ 0 (identity), so a deeper network can at least match a shallower one. ResNet: 152 layers, ILSVRC 2015 winner, 3.57% top-5 (ensemble).
+@WRONG A | VGG has no shortcut.
+@WRONG C | Inception concatenates branches; it does not add the input back.
+@WRONG D | Not AlexNet.
+
+@Q mcq 3
+MobileNet replaces a standard 3 × 3 convolution (32 input channels → 64 output channels) with depthwise + pointwise convolutions. Using the lecture's numbers, how do the filter-weight counts compare?
+@A Standard 18,432 vs depthwise + pointwise 2,336 (about 7.9× fewer)
+@B Standard 2,336 vs depthwise + pointwise 18,432
+@C Both 18,432
+@D Standard 288 vs depthwise + pointwise 2,048
+@ANS A
+@EXP Standard: 3 × 3 × 32 × 64 = 18,432. Depthwise (one 3 × 3 filter per input channel): 3 × 3 × 32 = 288. Pointwise (1 × 1 mixing channels): 32 × 64 = 2,048. Total 2,336, about 7.9× fewer. Width and resolution multipliers trade accuracy for size.
+@WRONG B | Reversed.
+@WRONG C | The whole point is the saving.
+@WRONG D | 288 and 2,048 are the two parts of the efficient version.
+
+@Q mcq 2
+What is EfficientNet's (2019) key idea?
+@A Residual connections
+@B Compound scaling: one coefficient φ scales depth (α<sup>φ</sup>), width (β<sup>φ</sup>) and input resolution (γ<sup>φ</sup>) together, with αβ²γ² ≈ 2, so φ + 1 roughly doubles FLOPs
+@C Using only 1 × 1 filters
+@D Hand-crafted SIFT features
+@ANS B
+@EXP B0 is designed by neural architecture search; compound scaling then produces B1–B7. Balancing all three dimensions works better than scaling only one.
+@WRONG A | ResNet.
+@WRONG C | Not the idea.
+@WRONG D | That is traditional computer vision.
+
+@Q mcq 2
+Which techniques does the lecture list for reducing overfitting when training CNNs?
+@A Dropout and data augmentation
+@B Removing all ReLUs
+@C Training on the test set
+@D Using a single epoch
+@ANS A
+@EXP CNN key concepts: dropout ("randomised repetition to minimise overfit"), data augmentation (flipped, cropped or rotated copies of images), mini-batches each epoch, many epochs, SGD.
+@WRONG B | That makes the network linear and weaker, not better at generalising.
+@WRONG C | That is data leakage.
+@WRONG D | That causes underfitting.
+
+@Q mcq 3
+A filter is shared across all image locations. How are its weights updated during backpropagation?
+@A Only the gradient from the top-left location is used
+@B The gradients from all locations are summed and used to update the same shared weights
+@C Each location gets its own copy of the weights
+@D Shared filters are frozen and never updated
+@ANS B
+@EXP "For a shared filter, gradients from all image locations are summed to update the same weights": θ<sub>new</sub> = θ − η∂L/∂θ, where θ includes every filter, the fully connected weights and their biases.
+@WRONG A | All locations contribute.
+@WRONG C | That would remove weight sharing.
+@WRONG D | All trainable parameters are updated.
+
+@Q mcq 4
+The lecture's small CNN: input 8 × 8 × 1; stage 1 = convolution with 2 filters of 3 × 3 × 1 (stride 1, padding 1), ReLU, then 2 × 2 max pooling (stride 2). What is the output of stage 1?
+@A 8 × 8 × 2
+@B 4 × 4 × 2
+@C 6 × 6 × 2
+@D 4 × 4 × 1
+@ANS B
+@EXP The convolution with padding 1 keeps 8 × 8 and gives depth 2 (2 filters). Pooling halves height and width to 4 × 4 and keeps 2 channels. Stage 2 (4 filters of 3 × 3 × 2) gives 2 × 2 × 4; stage 3 (8 filters) gives 1 × 1 × 8, then flatten to 8 values and a fully connected layer outputs 3 class scores.
+@WRONG A | Pooling has not been applied.
+@WRONG C | That is a convolution without padding, and no pooling.
+@WRONG D | The depth is the number of filters (2).
+
+@Q tf 1
+Compared with a fully connected multi-layer perceptron, a CNN is sparsely connected: each unit connects only to a small local patch of the previous layer.
+@ANS True
+@EXP "Sparsely connected (vs. fully connected MLP)". Local receptive fields plus weight sharing give far fewer parameters and preserve spatial structure.
+
+@Q mcq 2
+Why does the lecture say object detection matters?
+@A Because perception is one of the biggest bottlenecks for robotics, self-driving cars and surveillance
+@B Because it is the easiest vision task
+@C Because it needs no data
+@D Because it replaced classification entirely
+@ANS A
+@EXP Slide "Why is object detection important?": perception is a major bottleneck in robotics, self-driving cars and surveillance. Other applications in the lecture: face recognition, detecting haemorrhages in retinas.
+@WRONG B | Detection is harder than classification and localisation.
+@WRONG C | Deep detectors need large labelled datasets.
+@WRONG D | Classification is still widely used.

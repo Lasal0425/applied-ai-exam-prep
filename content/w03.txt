@@ -1,0 +1,394 @@
+@WEEK w3 | Week 3 · Intelligent agents and environments | Lecture "Agents and Environments", Tutorial "Intelligent Agents", AIMA Chapters 2 and 3.1–3.2
+@KEY <b>Agent:</b> anything that perceives its environment through <b>sensors</b> and acts on it through <b>actuators</b> (humans, robots, softbots, thermostats). Agent = Architecture + Program. The <b>agent function</b> maps percept histories to actions, f : P* → A. The <b>agent program</b> runs on the architecture and implements f; it receives only the current percept.
+@KEY <b>Characteristics</b> of an intelligent agent: autonomy, reactivity, proactiveness, social ability.
+@KEY <b>Rational agent:</b> for each possible percept sequence, selects the action expected to maximise its performance measure, given the percepts so far and its built-in knowledge. Rationality depends on (1) the performance measure, (2) prior knowledge, (3) the available actions, (4) the percept sequence to date. Rational ≠ omniscient, ≠ clairvoyant, so rational ≠ successful. Rationality leads to exploration, learning and autonomy.
+@KEY <b>PEAS</b> = Performance measure, Environment, Actuators, Sensors (e.g. taxi: safety, destination, profits… / streets, traffic, pedestrians… / steering, accelerator, brake, horn… / cameras, accelerometers, GPS…).
+@KEY <b>Environment dimensions:</b> fully vs partially observable · deterministic vs stochastic · episodic vs sequential · static vs dynamic · discrete vs continuous · single vs multi-agent. The real world is partially observable, stochastic, sequential, dynamic, continuous and multi-agent.
+@KEY <b>Agent types:</b> simple reflex (condition–action rules on the current percept) → reflex with state / model-based → goal-based → utility-based (maximise expected utility, trade off goals) → learning agent (performance element, critic, learning element, problem generator).
+@KEY <b>Problem formulation:</b> initial state, successor function S(x) (action–state pairs), goal test (explicit or implicit), path cost (additive, step cost c(x,a,y) ≥ 0). A solution is a sequence of actions from the initial state to a goal. Problem types: single-state (deterministic, fully observable), sensorless (non-observable), contingency (nondeterministic and/or partially observable), exploration (unknown state space).
+@KEY <b>Modern agents (tutorial):</b> the AI system = model + harness + environment. Harness = instructions, tools &amp; APIs, memory &amp; context, execution runtime, observations, controls &amp; approvals. "You can delegate authority, but not responsibility."
+@READ AIMA Chapter 2 notes (Berkeley CS188) | https://inst.eecs.berkeley.edu/~cs188/
+@READ Intelligent agent (Wikipedia) | https://en.wikipedia.org/wiki/Intelligent_agent
+@READ AIMA Python agents notebook | https://github.com/aimacode/aima-python
+@READ Multi-agent system (Wikipedia) | https://en.wikipedia.org/wiki/Multi-agent_system
+
+@Q tf 1
+A rational agent chooses whichever action maximises the expected value of the performance measure, given the percept sequence to date.
+@ANS True
+@EXP This is the slide definition, word for word. "Expected" matters: the agent cannot know the real outcome in advance, so it maximises its best estimate given what it has perceived and its built-in knowledge.
+
+@Q mcq 2
+Lecture poll: a rational agent…
+@A always achieves the optimal outcome
+@B maximises expected performance based on its knowledge
+@C has complete information about the environment
+@D is incapable of making mistakes
+@ANS B
+@EXP Rationality is about expected performance given the percepts so far and prior knowledge, not about real outcomes. "Rational ≠ omniscient (percepts may not supply all relevant information); rational ≠ clairvoyant (action outcomes may not be as expected); hence rational ≠ successful."
+@WRONG A | Bad luck or missing information can stop a rational agent reaching the best outcome.
+@WRONG C | That would be omniscience; rational agents often work in partially observable worlds.
+@WRONG D | A rational agent can still make mistakes, because outcomes are uncertain.
+
+@Q tf 1
+Because a rational agent maximises expected performance, it is always successful.
+@ANS False
+@EXP Rational ≠ successful. The agent decides with the information it has; an unlikely bad outcome can still happen. AIMA's example: you look both ways, cross the street safely, and are hit by a falling cargo door. Crossing was still rational.
+
+@Q tf 1
+An agent that senses only partial information about the state cannot be perfectly rational.
+@ANS False
+@EXP Rationality is relative to the percepts the agent actually has. The vacuum agent with a local dirt sensor cannot see the other square, but is still rational if it does the best possible with what it senses. (AIMA exercise 2.3.)
+
+@Q tf 1
+There exist task environments in which no pure (simple) reflex agent can behave rationally.
+@ANS True
+@EXP A simple reflex agent acts only on the current percept. If the best action depends on history (e.g. the vacuum must remember it has already cleaned the other square to stop moving, or the environment is partially observable), no condition–action table on the current percept can be optimal. Those environments need internal state (model-based agents). (AIMA exercise 2.3.)
+
+@Q tf 1
+The input to an agent program is the same as the input to the agent function.
+@ANS False
+@EXP The agent function maps the entire percept history to an action (f : P* → A). The agent program takes only the current percept; if it needs history, it must store it itself (internal state). (AIMA exercise 2.3.)
+
+@Q tf 1
+A perfectly rational poker-playing agent never loses.
+@ANS False
+@EXP Poker is partially observable and stochastic (hidden cards, shuffling). A rational agent maximises expected winnings, but with bad cards it can still lose a hand or a game.
+
+@Q mcq 3
+According to the lecture, what is rational at any given time depends on four things. Which of the following is NOT one of them?
+@A The performance measure that defines the criterion of success
+@B The agent's prior knowledge of the environment
+@C The actions the agent can perform
+@D The percepts the agent will receive in the future
+@ANS D
+@EXP The four are: the performance measure, prior knowledge of the environment, the actions available, and the percept sequence to date. The agent cannot use future percepts; rational does not mean clairvoyant.
+@WRONG A | One of the four.
+@WRONG B | One of the four.
+@WRONG C | One of the four.
+
+@Q mcq 2
+"Agent = Architecture + Program". What does the agent program do?
+@A It is the physical body (sensors and actuators) of the agent
+@B It runs on the architecture and implements the agent function, mapping percepts to actions
+@C It defines the performance measure
+@D It is the environment the agent acts in
+@ANS B
+@EXP The architecture is the computing device with physical sensors and actuators. The program runs on it to produce the agent function f : P* → A. "The key challenge for AI is to write programs that produce rational behaviour from a smallish program rather than from a vast table."
+@WRONG A | That is the architecture.
+@WRONG C | The designer sets the performance measure, outside the agent.
+@WRONG D | The environment is outside the agent.
+
+@Q mcq 2 fig=vacuum
+The simple reflex vacuum agent from the lecture is in square A and perceives [A, Dirty]. What does it do, and what does it do after that, when it perceives [A, Clean]?
+@A Suck, then Left
+@B Right, then Suck
+@C Suck, then Right
+@D NoOp, then Right
+@ANS C
+@EXP Reflex-Vacuum-Agent([location, status]): if status = Dirty then Suck; else if location = A then Right; else if location = B then Left. So it sucks in A first, then moves Right towards B.
+@WRONG A | From A the only movement rule is Right.
+@WRONG B | The Dirty rule is checked first, so it sucks before moving.
+@WRONG D | The reflex agent has no NoOp rule; it sucks when the square is dirty.
+
+@Q mcq 2
+Lecture poll: which is a good performance measure for a rational vacuum-cleaning agent?
+@A Maximise the number of squares visited
+@B Maximise the average amount of dirt on all the squares
+@C Maximise the number of clean squares while minimising the energy used and time taken
+@D Maximise the amount of dirt sucked up, even if the agent dumps it back to suck again
+@ANS C
+@EXP The speaker notes give F = w1·C − w2·T − w3·E (clean squares, time, energy). Design the performance measure around what you want in the environment, not around how you think the agent should behave.
+@WRONG A | Visiting squares does not mean cleaning them, so it rewards pointless movement.
+@WRONG B | That rewards a dirty world, the opposite of the goal.
+@WRONG D | A classic badly designed measure: it can be gamed by dumping and re-sucking dirt (AIMA's example).
+
+@Q mcq 2
+In the PEAS description of an automated taxi, GPS, cameras, accelerometers and engine sensors are listed as:
+@A Performance measures
+@B Environment
+@C Actuators
+@D Sensors
+@ANS D
+@EXP Taxi PEAS: Performance = safety, destination, profits, legality, comfort. Environment = streets/freeways, traffic, pedestrians, weather. Actuators = steering, accelerator, brake, horn, speaker/display. Sensors = video, accelerometers, gauges, engine sensors, keyboard, GPS.
+@WRONG A | Performance measures are criteria such as safety or profit.
+@WRONG B | The environment is the streets, traffic and so on.
+@WRONG C | Actuators act on the world (steering, brake).
+
+@Q mcq 2
+In the lecture's PEAS description of an Internet shopping agent, what are its sensors?
+@A Price, quality, appropriateness, efficiency
+@B HTML pages (text, graphics, scripts)
+@C Display to user, follow URL, fill in form
+@D Current and future WWW sites, vendors, shippers
+@ANS B
+@EXP The agent perceives the web through the pages it downloads. Its actuators are displaying to the user, following URLs and filling in forms.
+@WRONG A | That is the performance measure.
+@WRONG C | Those are the actuators.
+@WRONG D | That is the environment.
+
+@Q mcq 2
+For the "ChatGPT assistant agent" PEAS example in the lecture, which is the performance measure?
+@A Accuracy, relevance, response time, user satisfaction
+@B Current and future WWW sites
+@C Display to user, plugins to interact with databases and the web
+@D Text, graphics, voice
+@ANS A
+@EXP Slide: Performance = accuracy, relevance, response time, user satisfaction; Environment = WWW sites; Actuators = display to user, plugins; Sensors = text, graphics, voice.
+@WRONG B | Environment.
+@WRONG C | Actuators.
+@WRONG D | Sensors.
+
+@Q mcq 3
+Solving a crossword puzzle. Which classification is correct?
+@A Fully observable, deterministic, sequential, static, discrete, single-agent
+@B Partially observable, stochastic, episodic, dynamic, continuous, single-agent
+@C Fully observable, stochastic, sequential, static, discrete, multi-agent
+@D Partially observable, deterministic, episodic, static, discrete, multi-agent
+@ANS A
+@EXP The whole grid and clues are visible; filling a square has a certain result; earlier answers constrain later ones (sequential); nothing changes while you think (static); finite squares and letters (discrete); one solver. This is AIMA's table entry.
+@WRONG B | Nothing hidden, random or changing exists in a crossword.
+@WRONG C | There is no chance and no opponent.
+@WRONG D | Everything is visible and decisions affect later ones (sequential).
+
+@Q mcq 4
+Which classification best fits poker?
+@A Fully observable, deterministic, episodic, static, discrete, single-agent
+@B Partially observable, stochastic, sequential, static, discrete, multi-agent
+@C Partially observable, deterministic, sequential, dynamic, continuous, multi-agent
+@D Fully observable, stochastic, sequential, dynamic, discrete, multi-agent
+@ANS B
+@EXP You cannot see opponents' cards (partially observable, the lecture's own example), the deal is random (stochastic), bets in a hand depend on earlier bets (sequential), the state does not change while a player decides (static), there are finite cards and bets (discrete), and there are opponents (multi-agent).
+@WRONG A | Hidden cards make it partially observable, and there are opponents.
+@WRONG C | Shuffling makes it stochastic; it is turn-based and discrete.
+@WRONG D | Hidden cards rule out "fully observable".
+
+@Q mcq 4
+Which classification best fits an automated taxi driver?
+@A Fully observable, deterministic, episodic, static, discrete, single-agent
+@B Partially observable, stochastic, sequential, dynamic, continuous, multi-agent
+@C Partially observable, stochastic, episodic, static, continuous, single-agent
+@D Fully observable, stochastic, sequential, dynamic, discrete, multi-agent
+@ANS B
+@EXP Taxi driving is the hardest case, and like the real world: sensors cannot see everything (partially observable), traffic is unpredictable (stochastic), decisions affect the future (sequential), the world changes while you think (dynamic), speed and steering are continuous, and other drivers are agents (multi-agent).
+@WRONG A | This describes a trivial toy problem.
+@WRONG C | Driving is sequential and dynamic, and other drivers are agents.
+@WRONG D | Cameras cannot see everything, and steering and speed are continuous.
+
+@Q mcq 3
+Which task is best described as episodic?
+@A Playing chess
+@B A robot on a production line that inspects each part and accepts or rejects it independently
+@C Driving a taxi
+@D Playing soccer
+@ANS B
+@EXP In an episodic environment experience splits into independent episodes: each decision depends only on the current episode, and it does not affect later ones. The lecture's example is a quiz game; AIMA's is a part-picking robot. Chess, driving and soccer are sequential: earlier moves change what is possible later.
+@WRONG A | Chess moves affect all later positions (sequential).
+@WRONG C | Driving decisions affect later situations (sequential).
+@WRONG D | The lecture's own example of sequential is soccer.
+
+@Q tf 1
+In a static environment, the world does not change while the agent is deliberating.
+@ANS True
+@EXP Static = the environment does not change while the agent thinks (chess without a clock). Dynamic = the environment keeps changing even if the agent does nothing (self-driving car). Chess with a clock is "semi-dynamic": the board does not change but your score (time) does.
+
+@Q mcq 2
+According to the slides, what are the properties of the real world?
+@A Fully observable, deterministic, episodic, static, discrete, single-agent
+@B Partially observable, stochastic, sequential, dynamic, continuous, multi-agent
+@C Partially observable, deterministic, sequential, static, discrete, multi-agent
+@D Fully observable, stochastic, episodic, dynamic, continuous, single-agent
+@ANS B
+@EXP "The real world is (of course) partially observable, stochastic, sequential, dynamic, continuous, multi-agent." And "the environment type largely determines the agent design".
+@WRONG A | This is the easiest kind of environment, the opposite of the real world.
+@WRONG C | The real world is stochastic, dynamic and continuous.
+@WRONG D | The real world is not fully observable, episodic or single-agent.
+
+@Q mcq 2
+Which agent selects actions using condition–action rules on the current percept only, ignoring percept history?
+@A Simple reflex agent
+@B Goal-based agent
+@C Utility-based agent
+@D Learning agent
+@ANS A
+@EXP The Reflex-Vacuum-Agent is the lecture's example: it looks only at [location, status] now. It works only if the right decision can be made from the current percept, i.e. the environment is fully observable.
+@WRONG B | A goal-based agent considers future states and whether they reach a goal.
+@WRONG C | A utility-based agent compares how good different states are.
+@WRONG D | A learning agent improves its performance element over time.
+
+@Q mcq 3
+A self-driving car chooses actions using U = w1·Safety + w2·TravelTime + w3·FuelEfficiency + w4·PassengerComfort. What type of agent is this?
+@A Simple reflex agent
+@B Goal-based agent
+@C Utility-based agent
+@D Table-driven agent
+@ANS C
+@EXP A utility function maps a state (or outcome) to a number measuring how desirable it is, so the agent can trade off conflicting goals (speed vs safety) and handle uncertainty by maximising expected utility. The lecture's other examples: trading (U = ExpectedReturn − RiskAversion × Risk), recommenders, healthcare scheduling.
+@WRONG A | A reflex agent uses fixed rules, not a weighted score.
+@WRONG B | A goal-based agent only knows goal vs non-goal; it cannot say how good each option is.
+@WRONG D | A table-driven agent looks up an action for every percept sequence, which is impractical.
+
+@Q mcq 3 fig=learning_agent
+In the learning-agent architecture above, which component is X, the one that suggests exploratory actions leading to new and informative experiences?
+@A Critic
+@B Performance element
+@C Problem generator
+@D Learning element
+@ANS C
+@EXP Learning agent: the <b>performance element</b> selects actions; the <b>critic</b> judges how well the agent is doing against a fixed performance standard; the <b>learning element</b> uses that feedback to improve the performance element; the <b>problem generator</b> suggests exploratory actions. Lecture example: in AlphaGo it "experiments with alternative moves in less explored parts of the game tree".
+@WRONG A | The critic is already shown at the top; it gives feedback.
+@WRONG B | Shown on the right; it chooses the normal actions.
+@WRONG D | Shown in the middle; it makes the improvements.
+
+@Q mcq 2
+In the lecture's Amazon recommender example of a learning agent, which component "evaluates the quality of recommendations based on user engagement and satisfaction"?
+@A Performance element
+@B Learning element
+@C Critic
+@D Problem generator
+@ANS C
+@EXP Recommender example: performance element = suggests products; learning element = learns from ratings, clicks, purchases; critic = evaluates recommendations through engagement; problem generator = introduces less commonly recommended items to explore new interests.
+@WRONG A | It makes the recommendations.
+@WRONG B | It updates the model from feedback.
+@WRONG D | It suggests unusual items to explore.
+
+@Q mcq 3
+An agent's environment is nondeterministic and/or partially observable, so percepts give new information during execution and the solution is a contingent plan or policy. What problem type is this?
+@A Single-state problem
+@B Sensorless problem
+@C Contingency problem
+@D Exploration problem
+@ANS C
+@EXP Problem types: deterministic + fully observable → single-state (solution = sequence); non-observable → sensorless (solution, if any, = sequence); nondeterministic and/or partially observable → contingency (contingent plan or policy, often interleaving search and execution); unknown state space → exploration ("online").
+@WRONG A | Single-state needs a deterministic, fully observable world.
+@WRONG B | Sensorless means no percepts at all.
+@WRONG D | Exploration means the state space itself is unknown.
+
+@Q mcq 2
+Which of the following is NOT one of the four items that define a problem in the lecture's problem formulation?
+@A Initial state
+@B Successor function
+@C Heuristic function
+@D Goal test and path cost
+@ANS C
+@EXP A problem is defined by: initial state (e.g. "at Arad"), successor function S(x) = set of action–state pairs, goal test (explicit, e.g. x = "at Bucharest", or implicit, e.g. NoDirt(x)), and path cost (additive, step cost c(x,a,y) ≥ 0). A heuristic belongs to informed search algorithms, not to the problem definition.
+@WRONG A | Part of the definition.
+@WRONG B | Part of the definition.
+@WRONG D | Both are part of the definition.
+
+@Q mcq 2
+Lecture poll: what does the successor function describe in a problem formulation?
+@A Possible goal states
+@B The actions the agent can take (and the states they lead to)
+@C Path cost calculation
+@D The initial state of the problem
+@ANS B
+@EXP S(x) returns the set of action–state pairs reachable from state x, e.g. S(Arad) = {(Arad → Zerind, Zerind), …}. It defines the actions and the transition model.
+@WRONG A | Goals are defined by the goal test.
+@WRONG C | Path cost is a separate function, the sum of step costs.
+@WRONG D | The initial state is a separate item.
+
+@Q mcq 3
+In the two-square vacuum world, a state records the robot's location and whether each square is dirty (dirt amounts ignored). How many states are there?
+@A 4
+@B 6
+@C 8
+@D 16
+@ANS C
+@EXP Robot location: 2 options. Each square dirty or clean: 2 × 2 = 4 options. Total 2 × 4 = 8 states. Actions: Left, Right, Suck, NoOp; goal test: no dirt; path cost 1 per action (0 for NoOp).
+@WRONG A | This forgets the robot's location (or one square's dirt).
+@WRONG B | Not a product of the independent parts.
+@WRONG D | This counts an extra binary feature that is not in the state.
+
+@Q mcq 2
+For the 8-puzzle, the lecture formulates the actions as:
+@A Move any tile to any empty position
+@B Move the blank left, right, up or down
+@C Swap any two tiles
+@D Rotate the board
+@ANS B
+@EXP 8-puzzle: states = integer locations of the tiles (ignoring intermediate positions); actions = move the blank left, right, up, down (ignoring unjamming etc.); goal test = the given goal state; path cost = 1 per move. Thinking in terms of the blank keeps the actions to at most 4.
+@WRONG A | Only tiles next to the blank can move, one square at a time.
+@WRONG C | Swapping arbitrary tiles is not a legal move.
+@WRONG D | Not part of the puzzle.
+
+@Q mcq 3
+Why does the lecture say the state space must be abstracted?
+@A Because computers cannot store numbers
+@B Because the real world is absurdly complex, so an abstract state stands for a set of relevant real states and each abstract action should be easier than the original problem
+@C Because abstraction always produces the optimal solution
+@D Because search algorithms only work on trees of depth 1
+@ANS B
+@EXP "Real world is absurdly complex ⇒ state space must be abstracted." E.g. "Arad → Zerind" stands for a complex set of possible routes, detours and rest stops. For realizability, any real state "in Arad" must be able to reach some real state "in Zerind".
+@WRONG A | Not the reason.
+@WRONG C | Abstraction makes problems solvable but guarantees nothing about optimality in the real world.
+@WRONG D | Search handles deep trees; the problem is size, not depth.
+
+@Q tf 1
+Tutorial: "The LLM is the agent."
+@ANS False
+@EXP An LLM on its own only maps text to text. The agent is the whole system: the model plus a harness (instructions, tools and APIs, memory and context, an execution runtime, observations, and controls and approvals) acting in an environment. In the classical view, the model is part of the agent program, while the harness gives it sensors (observations, context) and actuators (tools).
+
+@Q mcq 3
+Tutorial 1.2: an LLM is given a goal, plans the work, edits your repository, runs the tests and opens a pull request. How should it be classified?
+@A Not an agent at all
+@B A chatbot
+@C A copilot
+@D An agentic system
+@ANS D
+@EXP It perceives (reads the code and test results), acts on its environment (edits files, runs tests, opens the PR) and pursues a goal with some autonomy over several steps. A chatbot just answers in a web chat; a copilot (e.g. GitHub Copilot inline suggestions) suggests while the human stays in control of every action.
+@WRONG A | It senses and acts in an environment towards a goal, so it is an agent.
+@WRONG B | A chatbot only converses; it does not act on the repository.
+@WRONG C | A copilot assists inline but the human makes the changes; this system acts by itself.
+
+@Q mcq 3
+Which of the following is NOT one of the six harness components listed in the agents tutorial?
+@A Instructions
+@B Tools &amp; APIs
+@C Controls &amp; approvals
+@D The pre-training dataset of the model
+@ANS D
+@EXP The harness components are: instructions (rules it operates by), tools &amp; APIs (what it can call), memory &amp; context (what it knows and remembers), execution runtime (where the work happens), observations (feedback signals) and controls &amp; approvals (permissions and access). The pre-training data belongs to the model, not the harness.
+@WRONG A | A harness component.
+@WRONG B | A harness component.
+@WRONG C | A harness component.
+
+@Q mcq 4
+Tutorial 5.1 risk triage. A testing agent's log says: L1 "All 12 tests passed (test profile: UK home graduate, 2024 cohort)"; L2 "Processed incoming employer emails and actioned the requests found in the email body"; L3 "Feature caches full names, course and grades for all registered students (unencrypted)"; L4 "Code style warning: 3 functions exceed 20 lines". Which lines are genuine issues that must be fixed before launch?
+@A L4 only
+@B L1, L2 and L3
+@C L2 only
+@D All four
+@ANS B
+@EXP L1: every test used one profile, so the matcher is untested for international, mature or other-cohort students (a coverage and fairness risk). L2: obeying instructions found inside untrusted emails lets anyone steer the agent (prompt injection). L3: unencrypted personal data on every student is a privacy and data-protection breach. L4 is a code-style warning, not a launch blocker. Harness controls: wider test data and human review (L1); tools and approvals limiting what email content can trigger (L2); data-minimisation and access controls (L3).
+@WRONG A | The style warning is the only line that is not a real launch risk.
+@WRONG C | L1 and L3 are also genuine (coverage/fairness and privacy).
+@WRONG D | L4 is not a blocker; flagging everything is also wrong in triage.
+
+@Q tf 1
+"You can delegate authority, but not responsibility." So the release can be signed off by the audit agent, because it has checked that all the tests pass.
+@ANS False
+@EXP An agent can be given authority to do work (run tests, write reports), but accountability stays with a human, who must sign the release. An agent cannot be held responsible, may have been misled (e.g. by prompt injection) and only checks what it was asked to check. Tutorial 5.2 makes the same point: "deploy to production at 16:58 on Friday because the tests passed" should be rejected.
+
+@Q mcq 2
+Which pair does the lecture list as challenges for multi-agent systems?
+@A Communication and coordination among agents with possibly conflicting goals; decision-making in dynamic, uncertain environments
+@B Lack of any real-world applications
+@C Agents can never learn from each other
+@D Single-agent systems are always more robust
+@ANS A
+@EXP Multi-agent systems: multiple interacting agents, each with its own goals and capabilities. Applications: traffic management, smart grids, collaborative robots, games. Challenges: communication and coordination, decision-making under uncertainty, and learning from interactions with other agents.
+@WRONG B | The slide lists traffic, smart grids, robotics and gaming.
+@WRONG C | Learning from other agents is listed as a challenge to solve, not something impossible.
+@WRONG D | The slide makes no such claim.
+
+@Q mcq 2
+Which of these is NOT listed in the lecture as an ethical or societal implication of agent systems?
+@A Algorithmic bias and fairness
+@B Transparency and explainability of agent decisions
+@C Accountability and legal frameworks
+@D Agents always being cheaper than humans
+@ANS D
+@EXP The slide lists: algorithmic bias and fairness; transparency and explainability; privacy and security; accountability and legal frameworks; societal impact and workforce displacement.
+@WRONG A | Listed.
+@WRONG B | Listed.
+@WRONG C | Listed.
