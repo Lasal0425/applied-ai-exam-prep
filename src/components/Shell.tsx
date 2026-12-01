@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { SectionSummary } from "@/lib/bank";
 import { sectionScore, useProgress } from "@/lib/progress";
 import ThemeToggle, { ThemeIcon } from "./ThemeToggle";
+import GitHubBox from "./GitHubBox";
 
 export default function Shell({ items, children }: { items: SectionSummary[]; children: React.ReactNode }) {
   const path = usePathname();
@@ -95,6 +96,7 @@ export default function Shell({ items, children }: { items: SectionSummary[]; ch
             </Link>
           </>
         )}
+        <GitHubBox compact />
         <p className="side-foot">Progress is saved in this browser only.</p>
       </nav>
 

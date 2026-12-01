@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { mock, summaries, weeks } from "@/lib/bank";
 import HomeProgress from "@/components/HomeProgress";
+import GitHubBox from "@/components/GitHubBox";
 
 export default function Home() {
   const items = summaries();
@@ -29,6 +30,9 @@ export default function Home() {
 
       <h2 className="h2">Weeks</h2>
       <HomeProgress items={items.filter((i) => i.id !== "mock")} />
+
+      <h2 className="h2" style={{ marginTop: 36 }}>Help improve it</h2>
+      <GitHubBox />
 
       <p className="smallprint">
         Not official university material. Your answers are saved only in this browser. Notation: ¬ not, ∧ and, ∨ or, ⇒ implies,

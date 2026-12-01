@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Open the practice site
+    url: https://applied-ai-exam-prep.vercel.app
+    about: The live question bank and mock paper

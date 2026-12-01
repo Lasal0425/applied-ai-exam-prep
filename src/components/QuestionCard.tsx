@@ -1,6 +1,7 @@
 "use client";
 
 import type { Question } from "@/lib/bank";
+import { reportUrl } from "@/lib/repo";
 
 type Mode = "practice" | "exam" | "review";
 
@@ -101,6 +102,11 @@ export default function QuestionCard({
               ))}
             </p>
           )}
+          <p className="report">
+            <a href={reportUrl(q.id, stripTags(q.text).slice(0, 140))} target="_blank" rel="noopener noreferrer">
+              Report a problem with this question
+            </a>
+          </p>
         </section>
       )}
     </article>

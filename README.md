@@ -10,6 +10,10 @@ Practice site for the University of Westminster **6COSC020W Applied AI** in-clas
 
 Not official university material.
 
+**Live site:** <https://applied-ai-exam-prep.vercel.app>
+
+**Spotted a mistake or want to add something?** Use *Report a problem with this question* on the site, [open an issue](https://github.com/Lasal0425/applied-ai-exam-prep/issues/new/choose), or send a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Deploy to Vercel
 
 1. Go to <https://vercel.com/new> and import this GitHub repository.
