@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { SectionSummary } from "@/lib/bank";
 import { sectionScore, useProgress } from "@/lib/progress";
+import ThemeToggle, { ThemeIcon } from "./ThemeToggle";
 
 export default function Shell({ items, children }: { items: SectionSummary[]; children: React.ReactNode }) {
   const path = usePathname();
@@ -27,6 +28,7 @@ export default function Shell({ items, children }: { items: SectionSummary[]; ch
           </svg>
         </button>
         <Link href="/" className="brand-sm">Applied AI exam prep</Link>
+        <ThemeIcon />
       </header>
 
       <div className={`scrim ${open ? "show" : ""}`} onClick={() => setOpen(false)} />
@@ -46,6 +48,8 @@ export default function Shell({ items, children }: { items: SectionSummary[]; ch
             </svg>
           </button>
         </div>
+
+        <ThemeToggle />
 
         <div className="overall">
           <div className="overall-row">
